@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Videotron Masjid Al-Karomah Ciparay — 1080p Mulus</title>
+  <title>Videotron Masjid Al-Karomah Ciparay — 1080p Full Screen</title>
   <style>
     * {
       margin: 0;
@@ -32,6 +32,39 @@
       height: 1080px;
       transform-origin: top left;
       overflow: hidden;
+    }
+
+    /* =========================================
+       TOMBOL FULL SCREEN (SUDUT KANAN ATAS)
+       ========================================= */
+    .fs-btn {
+      position: absolute;
+      top: 34px;
+      right: 48px;
+      z-index: 60;
+      background: rgba(5, 16, 28, 0.85);
+      color: #67e8f9;
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fs-btn:hover {
+      opacity: 1;
+      background: rgba(34, 211, 238, 0.2);
+      color: #facc15;
+    }
+
+    :fullscreen .fs-btn,
+    :-webkit-full-screen .fs-btn {
+      display: none;
     }
 
     /* =========================================
@@ -354,6 +387,10 @@
 <body>
 
   <div id="videotron-stage">
+    <button type="button" class="fs-btn" id="fs-toggle" aria-label="Mode Layar Penuh">
+      Full Screen
+    </button>
+
     <div class="hud-corner tl" aria-hidden="true"></div>
     <div class="hud-corner tr" aria-hidden="true"></div>
     <div class="hud-corner bl" aria-hidden="true"></div>
@@ -452,6 +489,74 @@
         if (rafId) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(sinkronkan1080p);
       });
+    })();
+  </script>
+
+  <script>
+    (function setupFullScreen() {
+      var btn = document.getElementById("fs-toggle");
+      var target = document.documentElement;
+
+      function isFullScreen() {
+        return !!(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.msFullscreenElement
+        );
+      }
+
+      function enterFullScreen() {
+        if (isFullScreen()) return;
+        if (target.requestFullscreen) {
+          target.requestFullscreen().catch(function () {});
+        } else if (target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        } else if (target.msRequestFullscreen) {
+          target.msRequestFullscreen();
+        }
+      }
+
+      function exitFullScreen() {
+        if (!isFullScreen()) return;
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+
+      function toggleFullScreen() {
+        if (isFullScreen()) {
+          exitFullScreen();
+        } else {
+          enterFullScreen();
+        }
+      }
+
+      function sinkronLabelTombol() {
+        if (!btn) return;
+        btn.textContent = isFullScreen() ? "Keluar Full Screen" : "Full Screen";
+      }
+
+      if (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          toggleFullScreen();
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "f" || e.key === "F") {
+          e.preventDefault();
+          toggleFullScreen();
+        }
+      });
+
+      document.addEventListener("fullscreenchange", sinkronLabelTombol);
+      document.addEventListener("webkitfullscreenchange", sinkronLabelTombol);
+      sinkronLabelTombol();
     })();
   </script>
 
