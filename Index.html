@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Videotron Masjid Al-Karomah Ciparay — Terkunci 1080p</title>
+  <style>
+    /* =========================================
+       KUNCI GLOBAL & ANTI-GESER (1080P)
+       ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background-color: #030912;
+      color: #f8fafc;
+      overflow: hidden !important;
+      touch-action: none;
+      position: relative;
+    }
+
+    /* Kanvas Utama Dikunci di Tinggi 1080px */
+    #videotron-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 1080px;
+      transform-origin: top left;
+      overflow: hidden;
+    }
+
+    /* =========================================
+       LAPISAN FUTURISTIK: GRID, SCANLINE & HUD
+       ========================================= */
+    .cyber-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 28%, rgba(34, 211, 238, 0.16), transparent 65%),
+        radial-gradient(ellipse 40% 50% at 15% 65%, rgba(250, 204, 21, 0.10), transparent 55%),
+        radial-gradient(ellipse 40% 50% at 85% 65%, rgba(250, 204, 21, 0.10), transparent 55%),
+        linear-gradient(180deg, #040d18 0%, #071926 55%, #030a12 100%);
+    }
+
+    .cyber-grid {
+      position: absolute;
+      inset: -15%;
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.08) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.08) 2px, transparent 2px);
+      background-size: 96px 96px;
+      transform: perspective(1200px) rotateX(22deg) translateY(-40px);
+      animation: gridDrift 20s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 0 96px, 0 96px; }
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(34, 211, 238, 0.09) 50%,
+        transparent 100%
+      );
+      animation: scanMove 7s linear infinite;
+    }
+
+    @keyframes scanMove {
+      0% { top: -180px; }
+      100% { top: 1120px; }
+    }
+
+    .hud-ring {
+      position: absolute;
+      top: 290px;
+      left: 50%;
+      width: 680px;
+      height: 680px;
+      transform: translate(-50%, -50%);
+      opacity: 0.16;
+      animation: ringSpin 48s linear infinite;
+    }
+
+    @keyframes ringSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .hud-corner {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-color: rgba(34, 211, 238, 0.6);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .hud-corner.tl { top: 24px; left: 32px; border-top: 4px solid; border-left: 4px solid; }
+    .hud-corner.tr { top: 24px; right: 32px; border-top: 4px solid; border-right: 4px solid; }
+    .hud-corner.bl { bottom: 244px; left: 32px; border-bottom: 4px solid; border-left: 4px solid; }
+    .hud-corner.br { bottom: 244px; right: 32px; border-bottom: 4px solid; border-right: 4px solid; }
+
+    /* =========================================
+       JAM DIGITAL TERKUNCI DI TENGAH (1080P)
+       ========================================= */
+    .clock-bar {
+      position: absolute;
+      bottom: 270px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 16, 28, 0.86);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(34, 211, 238, 0.6);
+      box-shadow:
+        0 0 36px rgba(34, 211, 238, 0.22),
+        0 0 70px rgba(250, 204, 21, 0.14),
+        inset 0 0 24px rgba(34, 211, 238, 0.1);
+      color: #facc15;
+      padding: 16px 56px 18px 56px;
+      border-radius: 22px;
+      font-size: 156px;
+      line-height: 1;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 35;
+      letter-spacing: 4px;
+      text-shadow: 0 0 22px rgba(250, 204, 21, 0.45);
+    }
+
+    .clock-sub {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       AREA SLIDE TERKUNCI DI ATAS (1080P)
+       ========================================= */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 32px 80px 530px 80px;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .slide.active h1 {
+      animation: cyberInTop 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide.active p,
+    .slide.active .badge {
+      animation: cyberInBottom 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    @keyframes cyberInTop {
+      0% { opacity: 0; transform: translateY(-24px); letter-spacing: 9px; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: 3.5px; }
+    }
+
+    @keyframes cyberInBottom {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .bg-dark {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.38), rgba(8, 47, 73, 0.48), rgba(2, 12, 27, 0.78));
+      color: #ffffff;
+    }
+
+    .bg-accent {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.94), rgba(234, 179, 8, 0.94));
+      color: #04101a;
+    }
+
+    .bg-brand {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(14, 116, 144, 0.35), rgba(6, 78, 59, 0.48));
+      color: #ffffff;
+    }
+
+    h1 {
+      font-size: 88px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.08;
+      letter-spacing: 3.5px;
+      margin-bottom: 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.28), 0 6px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .bg-accent h1 {
+      text-shadow: none;
+    }
+
+    p {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      opacity: 0.96;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      background: rgba(34, 211, 238, 0.18);
+      border: 2px solid #22d3ee;
+      color: #facc15;
+      padding: 10px 40px;
+      border-radius: 999px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-top: 16px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.25);
+    }
+
+    .bg-accent .badge {
+      background: #04101a;
+      border-color: #04101a;
+      color: #facc15;
+      box-shadow: none;
+    }
+
+    /* =========================================
+       PANEL JADWAL SALAT TERKUNCI (1080P)
+       ========================================= */
+    .prayer-dock {
+      position: absolute;
+      bottom: 72px;
+      left: 0;
+      width: 100%;
+      height: 164px;
+      background: rgba(4, 15, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 3px solid rgba(34, 211, 238, 0.7);
+      padding: 14px 48px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 24px;
+      z-index: 45;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .dock-item {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(34, 211, 238, 0.32);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      line-height: 1.1;
+      overflow: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .dock-item.is-next {
+      background: linear-gradient(135deg, #fde047, #facc15);
+      color: #04101a;
+      border-color: #fef08a;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+    }
+
+    .dock-label {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      white-space: nowrap;
+    }
+
+    .dock-item.is-next .dock-label {
+      color: #04101a;
+    }
+
+    .dock-time {
+      font-size: 60px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       MARQUEE TERKUNCI DI PALING BAWAH (1080P)
+       ========================================= */
+    .marquee-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      background-color: #020810;
+      color: #facc15;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      border-top: 3px solid #22d3ee;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-seamless 26s linear infinite;
+    }
+
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .marquee-phrase {
+      display: inline-block;
+      margin-right: 140px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee-seamless {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="videotron-stage">
+    <!-- Sudut HUD Futuristik -->
+    <div class="hud-corner tl" aria-hidden="true"></div>
+    <div class="hud-corner tr" aria-hidden="true"></div>
+    <div class="hud-corner bl" aria-hidden="true"></div>
+    <div class="hud-corner br" aria-hidden="true"></div>
+
+    <!-- Latar Grid, Scanline & Cincin Radar -->
+    <div class="cyber-bg" aria-hidden="true">
+      <div class="cyber-grid"></div>
+      <div class="scan-beam"></div>
+
+      <svg class="hud-ring" viewBox="0 0 400 400" fill="none" stroke="#22d3ee">
+        <circle cx="200" cy="200" r="185" stroke-width="1.2" stroke-dasharray="10 8" />
+        <circle cx="200" cy="200" r="152" stroke-width="2" stroke-dasharray="60 25 15 25" />
+        <circle cx="200" cy="200" r="115" stroke-width="1" opacity="0.7" />
+        <line x1="200" y1="5" x2="200" y2="42" stroke-width="2" stroke="#facc15" />
+        <line x1="200" y1="358" x2="200" y2="395" stroke-width="2" stroke="#facc15" />
+        <line x1="5" y1="200" x2="42" y2="200" stroke-width="2" stroke="#facc15" />
+        <line x1="358" y1="200" x2="395" y2="200" stroke-width="2" stroke="#facc15" />
+      </svg>
+    </div>
+
+    <!-- Jam Digital & Info Hitung Mundur -->
+    <div class="clock-bar">
+      <div id="clock">00:00:00 WIB</div>
+      <div class="clock-sub" id="countdown-info">MENUJU SALAT BERIKUTNYA</div>
+    </div>
+
+    <!-- Slide Informasi -->
+    <div class="slide bg-dark active" data-duration="4000">
+      <h1>SELAMAT DATANG</h1>
+      <p>DI MASJID AL-KAROMAH CIPARAY</p>
+    </div>
+
+    <div class="slide bg-accent" data-duration="5000">
+      <h1>AL-KAROMAH CIPARAY</h1>
+      <p>BERDIRI DI ATAS DAN UNTUK SEMUA GOLONGAN</p>
+    </div>
+
+    <div class="slide bg-brand" data-duration="5000">
+      <h1>IKUTI MEDIA SOSIAL KAMI</h1>
+      <p>@alkaromahciparay</p>
+      <div class="badge">www.bo.site/alkaromahciparay</div>
+    </div>
+
+    <!-- Jadwal Salat 5 Waktu -->
+    <div class="prayer-dock" aria-label="Jadwal Salat Hari Ini">
+      <div class="dock-item" data-prayer="Subuh">
+        <div class="dock-label">Subuh</div>
+        <div class="dock-time" id="dock-subuh">04:03</div>
+      </div>
+      <div class="dock-item" data-prayer="Zuhur">
+        <div class="dock-label">Zuhur</div>
+        <div class="dock-time" id="dock-zuhur">11:44</div>
+      </div>
+      <div class="dock-item" data-prayer="Asar">
+        <div class="dock-label">Asar</div>
+        <div class="dock-time" id="dock-asar">15:10</div>
+      </div>
+      <div class="dock-item" data-prayer="Magrib">
+        <div class="dock-label">Magrib</div>
+        <div class="dock-time" id="dock-magrib">18:04</div>
+      </div>
+      <div class="dock-item" data-prayer="Isya">
+        <div class="dock-label">Isya</div>
+        <div class="dock-time" id="dock-isya">19:15</div>
+      </div>
+    </div>
+
+    <!-- Teks Berjalan -->
+    <div class="marquee-container">
+      <div class="marquee-track">
+        <div class="marquee-item">
+          <span class="marquee-phrase">MASJID BUKA 24 JAM</span>
+          <span class="marquee-phrase">HARAP JAGA KEBERSIHAN, KETERTIBAN, DAN KEKHUSYUKAN AREA MASJID</span>
+          <span class="marquee-phrase">LURUSKAN DAN RAPATKAN SHAF SAAT SHALAT BERJAMAAH</span>
+        </div>
+        <div class="marquee-item" aria-hidden="true">
+          <span class="marquee-phrase">MASJID BUKA 24 JAM</span>
+          <span class="marquee-phrase">HARAP JAGA KEBERSIHAN, KETERTIBAN, DAN KEKHUSYUKAN AREA MASJID</span>
+          <span class="marquee-phrase">LURUSKAN DAN RAPATKAN SHAF SAAT SHALAT BERJAMAAH</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Mengunci Skala Vertikal di Acuan 1080p */
+    (function kunciAcuan1080p() {
+      var BASE_HEIGHT = 1080;
+      var stage = document.getElementById("videotron-stage");
+      if (!stage) return;
+
+      function sinkronkan1080p() {
+        var vh = window.innerHeight || BASE_HEIGHT;
+        var vw = window.innerWidth || 1920;
+        var scaleY = vh / BASE_HEIGHT;
+
+        stage.style.height = BASE_HEIGHT + "px";
+        stage.style.width = (vw / scaleY) + "px";
+        stage.style.transform = "scale(" + scaleY + ")";
+      }
+
+      sinkronkan1080p();
+      window.addEventListener("resize", sinkronkan1080p);
+    })();
+  </script>
+
+  <script>
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function updateDigitalClock() {
+      var el = document.getElementById("clock");
+      if (!el) return;
+      var now = new Date();
+      el.textContent =
+        pad2(now.getHours()) + ":" +
+        pad2(now.getMinutes()) + ":" +
+        pad2(now.getSeconds()) + " WIB";
+    }
+
+    updateDigitalClock();
+    setInterval(updateDigitalClock, 1000);
+  </script>
+
+  <script>
+    var KOREKSI_MENIT = {
+      subuh: 0,
+      zuhur: 0,
+      asar: 0,
+      magrib: 0,
+      isya: 0
+    };
+
+    var JADWAL_AWAL = {
+      subuh: "04:03",
+      zuhur: "11:44",
+      asar: "15:10",
+      magrib: "18:04",
+      isya: "19:15"
+    };
+
+    var CACHE_KEY = "alkaromah_jadwal_otomatis_v3";
+    var jadwalAktif = {
+      subuh: JADWAL_AWAL.subuh,
+      zuhur: JADWAL_AWAL.zuhur,
+      asar: JADWAL_AWAL.asar,
+      magrib: JADWAL_AWAL.magrib,
+      isya: JADWAL_AWAL.isya
+    };
+
+    function tambahMenit(hhmm, selisih) {
+      var parts = String(hhmm || "00:00").split(":");
+      var jam = parseInt(parts[0], 10) || 0;
+      var menit = parseInt(parts[1], 10) || 0;
+      var total = (((jam * 60 + menit + (parseInt(selisih, 10) || 0)) % 1440) + 1440) % 1440;
+      return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+    }
+
+    function terapkanKoreksi(jadwal) {
+      if (!jadwal) return JADWAL_AWAL;
+      return {
+        subuh: tambahMenit(jadwal.subuh, KOREKSI_MENIT.subuh),
+        zuhur: tambahMenit(jadwal.zuhur, KOREKSI_MENIT.zuhur),
+        asar: tambahMenit(jadwal.asar, KOREKSI_MENIT.asar),
+        magrib: tambahMenit(jadwal.magrib, KOREKSI_MENIT.magrib),
+        isya: tambahMenit(jadwal.isya, KOREKSI_MENIT.isya)
+      };
+    }
+
+    function keMenit(hhmm) {
+      var parts = String(hhmm || "00:00").split(":");
+      return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+    }
+
+    function setText(id, val) {
+      var el = document.getElementById(id);
+      if (el && val) el.textContent = val;
+    }
+
+    function sorotWaktuSelanjutnya() {
+      var now = new Date();
+      var detikSekarang = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      var daftar = [
+        { nama: "Subuh", waktu: jadwalAktif.subuh },
+        { nama: "Zuhur", waktu: jadwalAktif.zuhur },
+        { nama: "Asar", waktu: jadwalAktif.asar },
+        { nama: "Magrib", waktu: jadwalAktif.magrib },
+        { nama: "Isya", waktu: jadwalAktif.isya }
+      ];
+
+      var berikutnya = daftar[0];
+      var selisihDetik = null;
+
+      for (var i = 0; i < daftar.length; i++) {
+        var targetDetik = keMenit(daftar[i].waktu) * 60;
+        if (targetDetik > detikSekarang) {
+          berikutnya = daftar[i];
+          selisihDetik = targetDetik - detikSekarang;
+          break;
+        }
+      }
+
+      if (selisihDetik === null) {
+        var subuhBesokDetik = keMenit(daftar[0].waktu) * 60 + 86400;
+        selisihDetik = subuhBesokDetik - detikSekarang;
+      }
+
+      var items = document.querySelectorAll(".dock-item");
+      for (var j = 0; j < items.length; j++) {
+        items[j].classList.toggle("is-next", items[j].getAttribute("data-prayer") === berikutnya.nama);
+      }
+
+      var jamSisa = Math.floor(selisihDetik / 3600);
+      var menitSisa = Math.floor((selisihDetik % 3600) / 60);
+      var detikSisa = selisihDetik % 60;
+      var infoEl = document.getElementById("countdown-info");
+      if (infoEl) {
+        infoEl.textContent =
+          "MENUJU " + berikutnya.nama.toUpperCase() + " (" + berikutnya.waktu + ") • " +
+          pad2(jamSisa) + ":" + pad2(menitSisa) + ":" + pad2(detikSisa);
+      }
+    }
+
+    function tampilkanJadwal(jadwalDasar) {
+      jadwalAktif = terapkanKoreksi(jadwalDasar);
+      setText("dock-subuh", jadwalAktif.subuh);
+      setText("dock-zuhur", jadwalAktif.zuhur);
+      setText("dock-asar", jadwalAktif.asar);
+      setText("dock-magrib", jadwalAktif.magrib);
+      setText("dock-isya", jadwalAktif.isya);
+      sorotWaktuSelanjutnya();
+    }
+
+    function kunciTanggal(d) {
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    function ambilCache(tanggalKey) {
+      try {
+        var raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (data && data.tanggalKey === tanggalKey && data.jadwal) {
+          return data.jadwal;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function simpanCache(tanggalKey, jadwal) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          tanggalKey: tanggalKey,
+          jadwal: jadwal
+        }));
+      } catch (e) {}
+    }
+
+    async function muatJadwalOtomatis() {
+      var sekarang = new Date();
+      var tanggalKey = kunciTanggal(sekarang);
+
+      var cached = ambilCache(tanggalKey);
+      if (cached) {
+        tampilkanJadwal(cached);
+        return;
+      }
+
+      var dd = pad2(sekarang.getDate());
+      var mm = pad2(sekarang.getMonth() + 1);
+      var yyyy = sekarang.getFullYear();
+
+      var url = "https://api.aladhan.com/v1/timings/" + dd + "-" + mm + "-" + yyyy +
+        "?latitude=-7.0439&longitude=107.7056&method=20";
+
+      try {
+        var res = await fetch(url);
+        if (!res.ok) return;
+        var json = await res.json();
+        var t = json && json.data && json.data.timings;
+        if (!t) return;
+
+        var jadwalBaru = {
+          subuh: String(t.Fajr || "").slice(0, 5),
+          zuhur: String(t.Dhuhr || "").slice(0, 5),
+          asar: String(t.Asr || "").slice(0, 5),
+          magrib: String(t.Maghrib || "").slice(0, 5),
+          isya: String(t.Isha || "").slice(0, 5)
+        };
+
+        if (jadwalBaru.subuh && jadwalBaru.zuhur && jadwalBaru.asar && jadwalBaru.magrib && jadwalBaru.isya) {
+          simpanCache(tanggalKey, jadwalBaru);
+          tampilkanJadwal(jadwalBaru);
+        }
+      } catch (e) {}
+    }
+
+    var slides = document.querySelectorAll(".slide");
+    var currentIndex = 0;
+    var slideTimer = null;
+
+    function jadwalSlideBerikutnya() {
+      clearTimeout(slideTimer);
+      if (!slides.length) return;
+      var aktif = slides[currentIndex];
+      var duration = parseInt(aktif.getAttribute("data-duration"), 10) || 4000;
+      slideTimer = setTimeout(function () {
+        slides[currentIndex].classList.remove("active");
+        currentIndex = (currentIndex + 1) % slides.length;
+        slides[currentIndex].classList.add("active");
+        jadwalSlideBerikutnya();
+      }, duration);
+    }
+
+    if (slides.length > 0) {
+      jadwalSlideBerikutnya();
+    }
+
+    tampilkanJadwal(JADWAL_AWAL);
+    muatJadwalOtomatis();
+    setInterval(sorotWaktuSelanjutnya, 1000);
+    setInterval(muatJadwalOtomatis, 5 * 60 * 1000);
+  </script>
+
+</body>
+</html>
