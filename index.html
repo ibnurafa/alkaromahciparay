@@ -161,16 +161,16 @@
        ========================================= */
     .clock-bar {
       position: absolute;
-      bottom: 300px;
+      bottom: 274px;
       left: 50%;
       transform: translate3d(-50%, 0, 0);
       background: rgba(5, 16, 28, 0.94);
       border: 2px solid rgba(34, 211, 238, 0.6);
       box-shadow: 0 0 28px rgba(34, 211, 238, 0.16);
       color: #facc15;
-      padding: 16px 56px 18px 56px;
+      padding: 16px 52px 18px 52px;
       border-radius: 22px;
-      font-size: 186px;
+      font-size: 170px;
       line-height: 1;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
@@ -178,12 +178,33 @@
       flex-shrink: 0;
       z-index: 35;
       letter-spacing: 4px;
+      text-align: center;
+    }
+
+    .clock-date {
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 45px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .clock-date .hijri-sep {
+      color: rgba(34, 211, 238, 0.7);
+      margin: 0 14px;
+    }
+
+    .clock-date .hijri-text {
+      color: #fde047;
     }
 
     .clock-sub {
       margin-top: 10px;
       text-align: center;
-      font-size: 52px;
+      font-size: 48px;
       font-weight: 800;
       letter-spacing: 3.5px;
       text-transform: uppercase;
@@ -206,7 +227,7 @@
       justify-content: flex-start;
       align-items: center;
       text-align: center;
-      padding: 180px 80px 510px 80px;
+      padding: 150px 80px 540px 80px;
       opacity: 0;
       transform: translate3d(0, 16px, 0);
       transition: opacity 0.55s ease-out, transform 0.55s ease-out;
@@ -408,6 +429,11 @@
     </div>
 
     <div class="clock-bar">
+      <div class="clock-date" id="date-combined">
+        <span id="date-masehi">Sabtu, 19 Desember 2026</span>
+        <span class="hijri-sep" aria-hidden="true">|</span>
+        <span class="hijri-text" id="date-hijriyah">9 Jumadil Akhir 1448 H</span>
+      </div>
       <div id="clock">00:00:00 WIB</div>
       <div class="clock-sub" id="countdown-info">MENUJU SALAT BERIKUTNYA</div>
     </div>
@@ -562,8 +588,82 @@
   </script>
 
   <script>
+    var KOREKSI_HARI_HIJRIYAH = 0; // Ubah ke -1 atau +1 jika perlu penyesuaian rukyat/hisab
+
+    var BULAN_HIJRIYAH_ID = {
+      "Muharram": "Muharram",
+      "Safar": "Safar",
+      "Rabi' al-awwal": "Rabiul Awal",
+      "Rabi' al-thani": "Rabiul Akhir",
+      "Jumada al-awwal": "Jumadil Awal",
+      "Jumada al-thani": "Jumadil Akhir",
+      "Rajab": "Rajab",
+      "Sha'ban": "Syaban",
+      "Ramadan": "Ramadan",
+      "Shawwal": "Syawal",
+      "Dhu al-Qi'dah": "Zulkaidah",
+      "Dhu al-Hijjah": "Zulhijah"
+    };
+
+    var hijriApiCacheText = null;
+
     function pad2(n) {
       return n < 10 ? "0" + n : String(n);
+    }
+
+    function formatMasehiID(dateObj) {
+      return new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(dateObj);
+    }
+
+    function formatHijriyahFallback(dateObj) {
+      var adjusted = new Date(dateObj.getTime() + KOREKSI_HARI_HIJRIYAH * 86400000);
+      try {
+        var fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(adjusted);
+        return fmt.replace(/\s*H$/i, "") + " H";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function normalisasiBulanHijriyah(enName) {
+      if (!enName) return "";
+      var cleaned = String(enName).trim();
+      return BULAN_HIJRIYAH_ID[cleaned] || cleaned;
+    }
+
+    function terapkanHijriyahDariApi(hijriObj) {
+      if (!hijriObj || !hijriObj.day || !hijriObj.year) return null;
+      var dayNum = parseInt(hijriObj.day, 10) + (parseInt(KOREKSI_HARI_HIJRIYAH, 10) || 0);
+      if (isNaN(dayNum) || dayNum < 1) dayNum = parseInt(hijriObj.day, 10);
+      var monthName = normalisasiBulanHijriyah(hijriObj.month && hijriObj.month.en);
+      var yearNum = hijriObj.year;
+      return dayNum + " " + monthName + " " + yearNum + " H";
+    }
+
+    function updateCombinedDate() {
+      var now = new Date();
+      var masehiEl = document.getElementById("date-masehi");
+      var hijriEl = document.getElementById("date-hijriyah");
+
+      if (masehiEl) {
+        masehiEl.textContent = formatMasehiID(now);
+      }
+
+      if (hijriEl) {
+        var hijriText = hijriApiCacheText || formatHijriyahFallback(now);
+        if (hijriText) {
+          hijriEl.textContent = hijriText;
+        }
+      }
     }
 
     function updateDigitalClock() {
@@ -576,7 +676,9 @@
         pad2(now.getSeconds()) + " WIB";
     }
 
+    updateCombinedDate();
     updateDigitalClock();
+    setInterval(updateCombinedDate, 60 * 1000);
     setInterval(updateDigitalClock, 1000);
   </script>
 
@@ -597,7 +699,7 @@
       isya: "19:15"
     };
 
-    var CACHE_KEY = "alkaromah_jadwal_otomatis_v3";
+    var CACHE_KEY = "alkaromah_jadwal_otomatis_v4";
     var jadwalAktif = {
       subuh: JADWAL_AWAL.subuh,
       zuhur: JADWAL_AWAL.zuhur,
@@ -699,17 +801,18 @@
         if (!raw) return null;
         var data = JSON.parse(raw);
         if (data && data.tanggalKey === tanggalKey && data.jadwal) {
-          return data.jadwal;
+          return data;
         }
       } catch (e) {}
       return null;
     }
 
-    function simpanCache(tanggalKey, jadwal) {
+    function simpanCache(tanggalKey, jadwal, hijriText) {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           tanggalKey: tanggalKey,
-          jadwal: jadwal
+          jadwal: jadwal,
+          hijriText: hijriText || null
         }));
       } catch (e) {}
     }
@@ -720,7 +823,11 @@
 
       var cached = ambilCache(tanggalKey);
       if (cached) {
-        tampilkanJadwal(cached);
+        if (cached.hijriText) {
+          hijriApiCacheText = cached.hijriText;
+          updateCombinedDate();
+        }
+        tampilkanJadwal(cached.jadwal);
         return;
       }
 
@@ -736,6 +843,7 @@
         if (!res.ok) return;
         var json = await res.json();
         var t = json && json.data && json.data.timings;
+        var hijriObj = json && json.data && json.data.date && json.data.date.hijri;
         if (!t) return;
 
         var jadwalBaru = {
@@ -746,8 +854,14 @@
           isya: String(t.Isha || "").slice(0, 5)
         };
 
+        var hijriFormatted = terapkanHijriyahDariApi(hijriObj);
+        if (hijriFormatted) {
+          hijriApiCacheText = hijriFormatted;
+          updateCombinedDate();
+        }
+
         if (jadwalBaru.subuh && jadwalBaru.zuhur && jadwalBaru.asar && jadwalBaru.magrib && jadwalBaru.isya) {
-          simpanCache(tanggalKey, jadwalBaru);
+          simpanCache(tanggalKey, jadwalBaru, hijriFormatted);
           tampilkanJadwal(jadwalBaru);
         }
       } catch (e) {}
