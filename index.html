@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Videotron Masjid Al-Karomah Ciparay — 1080p Full Screen</title>
+  <title>Videotron Masjid Al-Karomah Ciparay — 1080p Interaktif</title>
   <style>
     * {
       margin: 0;
@@ -35,36 +35,146 @@
     }
 
     /* =========================================
-       TOMBOL FULL SCREEN (SUDUT KANAN ATAS)
+       MODE RITUAL BERSIH (AZAN, IQAMAH, SHOLAT):
+       HIDE SEMUA KECUALI LATAR ANIMASI (.cyber-bg)
        ========================================= */
-    .fs-btn {
+    body.mode-ritual-clean .control-bar,
+    body.mode-ritual-clean .slide-nav-floating,
+    body.mode-ritual-clean .slide-dots,
+    body.mode-ritual-clean .hud-corner,
+    body.mode-ritual-clean .clock-bar,
+    body.mode-ritual-clean #slides-container,
+    body.mode-ritual-clean .prayer-dock,
+    body.mode-ritual-clean .marquee-container,
+    body.mode-ritual-clean .settings-drawer {
+      display: none !important;
+    }
+
+    /* =========================================
+       TOOLBAR KONTROL INTERAKTIF (ATAS)
+       ========================================= */
+    .control-bar {
       position: absolute;
-      top: 34px;
-      right: 48px;
-      z-index: 60;
-      background: rgba(5, 16, 28, 0.85);
+      top: 30px;
+      right: 40px;
+      z-index: 75;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    body.controls-hidden .control-bar,
+    body.controls-hidden .slide-nav-floating,
+    body.controls-hidden .overlay-actions {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    /* Sembunyikan pointer mouse saat Auto-Hide aktif */
+    body.controls-hidden,
+    body.controls-hidden * {
+      cursor: none !important;
+    }
+
+    body.mode-ritual-clean.controls-hidden,
+    body.mode-ritual-clean.controls-hidden * {
+      cursor: none !important;
+    }
+
+    .ui-btn {
+      background: rgba(5, 16, 28, 0.9);
       color: #67e8f9;
-      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      border: 1.5px solid rgba(34, 211, 238, 0.6);
       border-radius: 10px;
-      padding: 8px 16px;
-      font-size: 16px;
+      padding: 8px 14px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       cursor: pointer;
-      opacity: 0.78;
-      transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
     }
 
-    .fs-btn:hover {
-      opacity: 1;
-      background: rgba(34, 211, 238, 0.2);
+    .ui-btn:hover,
+    .ui-btn.active {
+      background: rgba(34, 211, 238, 0.24);
       color: #facc15;
+      border-color: #facc15;
     }
 
-    :fullscreen .fs-btn,
-    :-webkit-full-screen .fs-btn {
-      display: none;
+    .ui-btn.warn {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    /* =========================================
+       NAVIGASI SLIDE FLOATING
+       ========================================= */
+    .slide-nav-floating {
+      position: absolute;
+      top: 235px;
+      left: 0;
+      width: 100%;
+      padding: 0 54px;
+      z-index: 65;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .nav-arrow {
+      pointer-events: auto;
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      background: rgba(4, 15, 26, 0.78);
+      border: 2px solid rgba(34, 211, 238, 0.65);
+      color: #67e8f9;
+      font-size: 30px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-arrow:hover {
+      transform: scale(1.08);
+      background: #facc15;
+      color: #04101a;
+      border-color: #fef08a;
+    }
+
+    .slide-dots {
+      pointer-events: auto;
+      position: absolute;
+      top: 438px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      display: flex;
+      gap: 14px;
+    }
+
+    .slide-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #22d3ee;
+      background: rgba(4, 15, 26, 0.7);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .slide-dot.active {
+      width: 44px;
+      background: #facc15;
+      border-color: #fef08a;
     }
 
     /* =========================================
@@ -184,7 +294,7 @@
     .clock-date {
       margin-bottom: 10px;
       text-align: center;
-      font-size: 45px;
+      font-size: 38px;
       font-weight: 800;
       letter-spacing: 1.5px;
       text-transform: uppercase;
@@ -227,7 +337,7 @@
       justify-content: flex-start;
       align-items: center;
       text-align: center;
-      padding: 150px 80px 540px 80px;
+      padding: 140px 140px 540px 140px;
       opacity: 0;
       transform: translate3d(0, 16px, 0);
       transition: opacity 0.55s ease-out, transform 0.55s ease-out;
@@ -258,7 +368,7 @@
     }
 
     h1 {
-      font-size: 90px;
+      font-size: 86px;
       font-weight: 900;
       text-transform: uppercase;
       line-height: 1.12;
@@ -269,32 +379,12 @@
     }
 
     p {
-      font-size: 40px;
+      font-size: 54px;
       font-weight: 700;
       letter-spacing: 1.5px;
       opacity: 0.96;
       white-space: nowrap;
       flex-shrink: 0;
-    }
-
-    .badge {
-      background: rgba(34, 211, 238, 0.18);
-      border: 2px solid #22d3ee;
-      color: #facc15;
-      padding: 10px 40px;
-      border-radius: 999px;
-      font-size: 58px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      margin-top: 16px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .bg-accent .badge {
-      background: #04101a;
-      border-color: #04101a;
-      color: #facc15;
     }
 
     /* =========================================
@@ -327,13 +417,24 @@
       text-align: center;
       line-height: 1.1;
       overflow: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .dock-item:hover {
+      transform: translateY(-3px);
+      border-color: #67e8f9;
     }
 
     .dock-item.is-next {
       background: #facc15;
       color: #04101a;
       border-color: #fef08a;
+    }
+
+    .dock-item.is-selected:not(.is-next) {
+      border-color: #facc15;
+      box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.55);
     }
 
     .dock-label {
@@ -403,14 +504,210 @@
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
     }
+
+    /* =========================================
+       OVERLAY AZAN / IQAMAH / INFO WAKTU SHOLAT
+       ========================================= */
+    .azan-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      background: transparent;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 80px;
+    }
+
+    .azan-overlay.show {
+      display: flex;
+    }
+
+    /* Latar seragam untuk Azan, Iqamah, dan Waktu Sholat Berlangsung */
+    .azan-overlay.phase-azan,
+    .azan-overlay.phase-iqamah,
+    .azan-overlay.phase-sholat {
+      background: transparent;
+    }
+
+    .phase-tag {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      margin-bottom: 14px;
+    }
+
+    .azan-overlay h2 {
+      font-size: 112px;
+      font-weight: 900;
+      color: #facc15;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      margin-bottom: 20px;
+    }
+
+    .phase-timer {
+      font-size: 196px;
+      font-weight: 900;
+      line-height: 1;
+      color: #fef08a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 8px;
+      margin: 12px 0 28px 0;
+    }
+
+    .azan-overlay p {
+      font-size: 56px;
+      color: #e2e8f0;
+      margin-bottom: 46px;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* =========================================
+       DRAWER PENGATURAN INTERAKTIF DKM
+       ========================================= */
+    .settings-drawer {
+      position: absolute;
+      top: 0;
+      right: -620px;
+      width: 600px;
+      height: 1080px;
+      z-index: 100;
+      background: rgba(5, 16, 28, 0.98);
+      border-left: 3px solid #22d3ee;
+      padding: 36px 32px;
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .settings-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .drawer-header h3 {
+      font-size: 28px;
+      color: #facc15;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .drawer-section {
+      margin-bottom: 24px;
+    }
+
+    .drawer-section label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .offset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .offset-box {
+      background: #0b1d30;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .offset-box span {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .drawer-input,
+    .drawer-textarea {
+      width: 100%;
+      background: #0b1d30;
+      color: #f8fafc;
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 16px;
+    }
+
+    .drawer-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .slide-editor-item {
+      background: #0b1d30;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
 
   <div id="videotron-stage">
-    <button type="button" class="fs-btn" id="fs-toggle" aria-label="Mode Layar Penuh">
-      Full Screen
-    </button>
+    <div class="control-bar" id="control-bar">
+      <button type="button" class="ui-btn" id="btn-prev-slide" title="Slide Sebelumnya">Prev</button>
+      <button type="button" class="ui-btn" id="btn-toggle-play" title="Jeda / Lanjut Slide">Pause</button>
+      <button type="button" class="ui-btn" id="btn-next-slide" title="Slide Berikutnya">Next</button>
+      <button type="button" class="ui-btn warn" id="btn-test-azan" title="Simulasi Alur Azan -> Iqamah -> Info Sholat">Tes Azan</button>
+      <button type="button" class="ui-btn" id="btn-mute" title="Bip Jelang Iqamah">Suara: ON</button>
+      <button type="button" class="ui-btn" id="btn-settings" title="Pengaturan DKM (S)">Pengaturan</button>
+      <button type="button" class="ui-btn active" id="btn-hide-ui" title="Sembunyikan Kontrol (H)">Auto-Hide</button>
+      <button type="button" class="ui-btn" id="fs-toggle" aria-label="Mode Layar Penuh">Full Screen</button>
+    </div>
+
+    <div class="slide-nav-floating" id="slide-nav-floating">
+      <button type="button" class="nav-arrow" id="arrow-prev" aria-label="Slide Sebelumnya">&#8249;</button>
+      <button type="button" class="nav-arrow" id="arrow-next" aria-label="Slide Berikutnya">&#8250;</button>
+    </div>
+    <div class="slide-dots" id="slide-dots" aria-label="Indikator Slide"></div>
 
     <div class="hud-corner tl" aria-hidden="true"></div>
     <div class="hud-corner tr" aria-hidden="true"></div>
@@ -430,28 +727,15 @@
 
     <div class="clock-bar">
       <div class="clock-date" id="date-combined">
-        <span id="date-masehi">Sabtu, 19 Desember 2026</span>
+        <span id="date-masehi">SENIN, 21 DESEMBER 2026</span>
         <span class="hijri-sep" aria-hidden="true">|</span>
-        <span class="hijri-text" id="date-hijriyah">9 Jumadil Akhir 1448 H</span>
+        <span class="hijri-text" id="date-hijriyah">11 JUMADIL AKHIR 1448 H</span>
       </div>
       <div id="clock">00:00:00 WIB</div>
       <div class="clock-sub" id="countdown-info">MENUJU SALAT BERIKUTNYA</div>
     </div>
 
-    <div class="slide bg-dark active" data-duration="4000">
-      <h1>SELAMAT DATANG</h1>
-      <p>DI MASJID AL-KAROMAH CIPARAY</p>
-    </div>
-
-    <div class="slide bg-accent" data-duration="5000">
-      <h1>AL-KAROMAH CIPARAY</h1>
-      <p>BERDIRI DI ATAS DAN UNTUK SEMUA GOLONGAN</p>
-    </div>
-
-    <div class="slide bg-brand" data-duration="5000">
-      <h1>IKUTI MEDIA SOSIAL KAMI</h1>
-      <p>https://bio.site/alkaromahciparay</p>
-    </div>
+    <div id="slides-container"></div>
 
     <div class="prayer-dock" aria-label="Jadwal Salat Hari Ini">
       <div class="dock-item" data-prayer="Subuh">
@@ -477,21 +761,97 @@
     </div>
 
     <div class="marquee-container">
-      <div class="marquee-track">
-        <div class="marquee-item">
-          <span class="marquee-phrase">ZAKAT, INFAQ DAN SHODAQOH DAPAT DISALURKAN MELALUI NOMOR REKENING 0115311913100 BJB ATAS NAMA DKM AL-KAROMAH</span>
-          <span class="marquee-phrase">MASJID BUKA 24 JAM</span>
-          <span class="marquee-phrase">HARAP JAGA KEBERSIHAN, KETERTIBAN, DAN KEKHUSYUKAN AREA MASJID</span>
-          <span class="marquee-phrase">LURUSKAN DAN RAPATKAN SHAF SAAT SHALAT BERJAMAAH</span>
-        </div>
-        <div class="marquee-item" aria-hidden="true">
-          <span class="marquee-phrase">ZAKAT, INFAQ DAN SHODAQOH DAPAT DISALURKAN MELALUI NOMOR REKENING 0115311913100 BJB ATAS NAMA DKM AL-KAROMAH</span>
-          <span class="marquee-phrase">MASJID BUKA 24 JAM</span>
-          <span class="marquee-phrase">HARAP JAGA KEBERSIHAN, KETERTIBAN, DAN KEKHUSYUKAN AREA MASJID</span>
-          <span class="marquee-phrase">LURUSKAN DAN RAPATKAN SHAF SAAT SHALAT BERJAMAAH</span>
-        </div>
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+
+    <div class="azan-overlay" id="azan-overlay" role="dialog" aria-live="assertive">
+      <div class="phase-tag" id="phase-tag">MODE AZAN</div>
+      <h2 id="azan-title">WAKTU AZAN SUBUH</h2>
+      <div class="phase-timer" id="phase-timer" style="display:none;">00:00</div>
+      <p id="azan-subtitle">LURUSKAN &amp; RAPATKAN SHAF — MASJID AL-KAROMAH CIPARAY</p>
+      <div class="overlay-actions" id="overlay-actions">
+        <button type="button" class="ui-btn" id="btn-skip-phase">Lanjut Fase Berikutnya</button>
+        <button type="button" class="ui-btn warn" id="btn-close-azan">Selesai / Kembali</button>
       </div>
     </div>
+
+    <aside class="settings-drawer" id="settings-drawer" aria-label="Pengaturan Videotron DKM">
+      <div class="drawer-header">
+        <h3>Pengaturan DKM</h3>
+        <button type="button" class="ui-btn" id="btn-close-settings">Tutup</button>
+      </div>
+
+      <div class="drawer-section">
+        <label for="cfg-hijri-offset">Koreksi Hari Hijriyah (-2 s.d. +2)</label>
+        <input type="number" id="cfg-hijri-offset" class="drawer-input" min="-2" max="2" value="0">
+      </div>
+
+      <div class="drawer-section">
+        <label>Durasi Fase (Menit)</label>
+        <div class="offset-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="offset-box">
+            <span>Azan</span>
+            <input type="number" id="cfg-azan-min" class="drawer-input" min="1" max="15" value="3">
+          </div>
+          <div class="offset-box">
+            <span>Info Sholat</span>
+            <input type="number" id="cfg-sholat-min" class="drawer-input" min="1" max="60" value="10">
+          </div>
+          <div class="offset-box">
+            <span>Iqamah Jumat</span>
+            <input type="number" id="cfg-jumat-iq-min" class="drawer-input" min="1" max="45" value="15">
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label>Audio Bip Jelang Iqamah</label>
+        <div class="check-row">
+          <input type="checkbox" id="cfg-beep-enabled" checked>
+          <span>Aktifkan bip pada 5 detik terakhir Iqamah</span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label>Hitung Mundur Iqamah (Menit)</label>
+        <div class="offset-grid">
+          <div class="offset-box"><span>Subuh</span><input type="number" id="iq-subuh" class="drawer-input" min="1" max="30" value="10"></div>
+          <div class="offset-box"><span>Zuhur</span><input type="number" id="iq-zuhur" class="drawer-input" min="1" max="30" value="10"></div>
+          <div class="offset-box"><span>Asar</span><input type="number" id="iq-asar" class="drawer-input" min="1" max="30" value="10"></div>
+          <div class="offset-box"><span>Magrib</span><input type="number" id="iq-magrib" class="drawer-input" min="1" max="30" value="10"></div>
+          <div class="offset-box"><span>Isya</span><input type="number" id="iq-isya" class="drawer-input" min="1" max="30" value="10"></div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label>Koreksi Menit Jadwal Salat</label>
+        <div class="offset-grid">
+          <div class="offset-box"><span>Subuh</span><input type="number" id="off-subuh" class="drawer-input" value="3"></div>
+          <div class="offset-box"><span>Zuhur</span><input type="number" id="off-zuhur" class="drawer-input" value="4"></div>
+          <div class="offset-box"><span>Asar</span><input type="number" id="off-asar" class="drawer-input" value="3"></div>
+          <div class="offset-box"><span>Magrib</span><input type="number" id="off-magrib" class="drawer-input" value="8"></div>
+          <div class="offset-box"><span>Isya</span><input type="number" id="off-isya" class="drawer-input" value="3"></div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label>Daftar Slide Interaktif</label>
+        <div id="slide-editor-list"></div>
+        <button type="button" class="ui-btn" id="btn-add-slide">+ Tambah Slide</button>
+      </div>
+
+      <div class="drawer-section">
+        <label for="cfg-marquee">Teks Marquee (1 kalimat per baris)</label>
+        <textarea id="cfg-marquee" class="drawer-textarea"></textarea>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="ui-btn warn" id="btn-save-config">Simpan &amp; Terapkan</button>
+        <button type="button" class="ui-btn" id="btn-sync-api">Paksa Sinkron API</button>
+        <button type="button" class="ui-btn" id="btn-reset-auto-prayer">Reset Fokus Salat</button>
+        <button type="button" class="ui-btn" id="btn-reset-config">Reset Default</button>
+      </div>
+    </aside>
   </div>
 
   <script>
@@ -499,13 +859,12 @@
       var BASE_HEIGHT = 1080;
       var stage = document.getElementById("videotron-stage");
       if (!stage) return;
-
       var rafId = null;
+
       function sinkronkan1080p() {
         var vh = window.innerHeight || BASE_HEIGHT;
         var vw = window.innerWidth || 1920;
         var scaleY = vh / BASE_HEIGHT;
-
         stage.style.height = BASE_HEIGHT + "px";
         stage.style.width = (vw / scaleY) + "px";
         stage.style.transform = "scale(" + scaleY + ")";
@@ -517,214 +876,168 @@
         rafId = requestAnimationFrame(sinkronkan1080p);
       });
     })();
-  </script>
 
-  <script>
     (function setupFullScreen() {
       var btn = document.getElementById("fs-toggle");
       var target = document.documentElement;
-
-      function isFullScreen() {
-        return !!(
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.msFullscreenElement
-        );
+      function isFS() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
       }
-
-      function enterFullScreen() {
-        if (isFullScreen()) return;
-        if (target.requestFullscreen) {
-          target.requestFullscreen().catch(function () {});
-        } else if (target.webkitRequestFullscreen) {
-          target.webkitRequestFullscreen();
-        } else if (target.msRequestFullscreen) {
-          target.msRequestFullscreen();
-        }
-      }
-
-      function exitFullScreen() {
-        if (!isFullScreen()) return;
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        } else if (document.msExitFullscreen) {
-          document.msExitFullscreen();
-        }
-      }
-
-      function toggleFullScreen() {
-        if (isFullScreen()) {
-          exitFullScreen();
+      function toggleFS() {
+        if (isFS()) {
+          (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen || function () {}).call(document);
         } else {
-          enterFullScreen();
+          (target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen || function () {}).call(target);
         }
       }
-
-      function sinkronLabelTombol() {
-        if (!btn) return;
-        btn.textContent = isFullScreen() ? "Keluar Full Screen" : "Full Screen";
+      function syncLabel() {
+        if (btn) btn.textContent = isFS() ? "Keluar FS" : "Full Screen";
       }
-
-      if (btn) {
-        btn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          toggleFullScreen();
-        });
-      }
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "f" || e.key === "F") {
-          e.preventDefault();
-          toggleFullScreen();
-        }
-      });
-
-      document.addEventListener("fullscreenchange", sinkronLabelTombol);
-      document.addEventListener("webkitfullscreenchange", sinkronLabelTombol);
-      sinkronLabelTombol();
+      if (btn) btn.addEventListener("click", toggleFS);
+      document.addEventListener("fullscreenchange", syncLabel);
+      document.addEventListener("webkitfullscreenchange", syncLabel);
+      syncLabel();
     })();
-  </script>
 
-  <script>
-    var KOREKSI_HARI_HIJRIYAH = 0; // Ubah ke -1 atau +1 jika perlu penyesuaian rukyat/hisab
+    var CONFIG_KEY = "alkaromah_videotron_config_v3";
+    var CACHE_KEY = "alkaromah_jadwal_otomatis_v5";
 
-    var BULAN_HIJRIYAH_ID = {
-      "Muharram": "Muharram",
-      "Safar": "Safar",
-      "Rabi' al-awwal": "Rabiul Awal",
-      "Rabi' al-thani": "Rabiul Akhir",
-      "Jumada al-awwal": "Jumadil Awal",
-      "Jumada al-thani": "Jumadil Akhir",
-      "Rajab": "Rajab",
-      "Sha'ban": "Syaban",
-      "Ramadan": "Ramadan",
-      "Shawwal": "Syawal",
-      "Dhu al-Qi'dah": "Zulkaidah",
-      "Dhu al-Hijjah": "Zulhijah"
+    var DEFAULT_CONFIG = {
+      hijriOffset: 0,
+      azanMinutes: 3,
+      sholatMinutes: 10,
+      jumatIqamahMinutes: 15,
+      beepEnabled: true,
+      iqamahMinutes: { subuh: 10, zuhur: 10, asar: 10, magrib: 10, isya: 10 },
+      corrections: { subuh: 3, zuhur: 4, asar: 3, magrib: 8, isya: 3 },
+      slides: [
+        { title: "SELAMAT DATANG", subtitle: "DI MASJID AL-KAROMAH CIPARAY", theme: "bg-dark", duration: 4500 },
+        { title: "AL-KAROMAH CIPARAY", subtitle: "BERDIRI DI ATAS DAN UNTUK SEMUA GOLONGAN", theme: "bg-accent", duration: 5000 },
+        { title: "IKUTI MEDIA SOSIAL KAMI", subtitle: "https://bio.site/alkaromahciparay", theme: "bg-brand", duration: 5000 }
+      ],
+      marquee: [
+        "ZAKAT, INFAQ DAN SHODAQOH DAPAT DISALURKAN MELALUI NOMOR REKENING 0115311913100 BJB ATAS NAMA DKM AL-KAROMAH",
+        "MASJID BUKA 24 JAM",
+        "HARAP JAGA KEBERSIHAN, KETERTIBAN, DAN KEKHUSYUKAN AREA MASJID",
+        "LURUSKAN DAN RAPATKAN SHAF SAAT SHALAT BERJAMAAH"
+      ]
     };
 
-    var hijriApiCacheText = null;
+    var JADWAL_AWAL = { subuh: "04:03", zuhur: "11:44", asar: "15:10", magrib: "18:04", isya: "19:15" };
 
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function formatMasehiID(dateObj) {
-      return new Intl.DateTimeFormat("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(dateObj);
-    }
-
-    function formatHijriyahFallback(dateObj) {
-      var adjusted = new Date(dateObj.getTime() + KOREKSI_HARI_HIJRIYAH * 86400000);
+    function loadConfig() {
       try {
-        var fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }).format(adjusted);
-        return fmt.replace(/\s*H$/i, "") + " H";
+        var raw = localStorage.getItem(CONFIG_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        var parsed = JSON.parse(raw);
+        return {
+          hijriOffset: Number(parsed.hijriOffset) || 0,
+          azanMinutes: Math.max(1, Number(parsed.azanMinutes) || 3),
+          sholatMinutes: Math.max(1, Number(parsed.sholatMinutes) || 10),
+          jumatIqamahMinutes: Math.max(1, Number(parsed.jumatIqamahMinutes) || 15),
+          beepEnabled: parsed.beepEnabled !== false,
+          iqamahMinutes: Object.assign({}, DEFAULT_CONFIG.iqamahMinutes, parsed.iqamahMinutes || {}),
+          corrections: Object.assign({}, DEFAULT_CONFIG.corrections, parsed.corrections || {}),
+          slides: Array.isArray(parsed.slides) && parsed.slides.length ? parsed.slides : JSON.parse(JSON.stringify(DEFAULT_CONFIG.slides)),
+          marquee: Array.isArray(parsed.marquee) && parsed.marquee.length ? parsed.marquee : DEFAULT_CONFIG.marquee.slice()
+        };
       } catch (e) {
-        return "";
+        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       }
     }
 
-    function normalisasiBulanHijriyah(enName) {
-      if (!enName) return "";
-      var cleaned = String(enName).trim();
-      return BULAN_HIJRIYAH_ID[cleaned] || cleaned;
+    var config = loadConfig();
+    var jadwalAktif = Object.assign({}, JADWAL_AWAL);
+    var hijriApiCacheText = null;
+    var selectedPrayer = null;
+    var lastTriggeredAzanKey = null;
+
+    var ritualState = {
+      active: false,
+      phase: "idle", // "azan" | "iqamah" | "sholat"
+      prayer: "Subuh",
+      remainingSec: 0
+    };
+
+    var audioCtx = null;
+    function playBeep(freq, durationMs) {
+      if (!config.beepEnabled) return;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq || 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(function () { osc.stop(); }, durationMs || 180);
+      } catch (e) {}
     }
 
-    function terapkanHijriyahDariApi(hijriObj) {
-      if (!hijriObj || !hijriObj.day || !hijriObj.year) return null;
-      var dayNum = parseInt(hijriObj.day, 10) + (parseInt(KOREKSI_HARI_HIJRIYAH, 10) || 0);
-      if (isNaN(dayNum) || dayNum < 1) dayNum = parseInt(hijriObj.day, 10);
-      var monthName = normalisasiBulanHijriyah(hijriObj.month && hijriObj.month.en);
-      var yearNum = hijriObj.year;
-      return dayNum + " " + monthName + " " + yearNum + " H";
+    function syncMuteButton() {
+      var btn = document.getElementById("btn-mute");
+      if (!btn) return;
+      btn.textContent = config.beepEnabled ? "Suara: ON" : "Suara: OFF";
+      btn.classList.toggle("active", !config.beepEnabled);
+    }
+
+    var BULAN_HIJRIYAH_ID = {
+      "Muharram": "MUHARRAM", "Safar": "SAFAR", "Rabi' al-awwal": "RABIUL AWAL",
+      "Rabi' al-thani": "RABIUL AKHIR", "Jumada al-awwal": "JUMADIL AWAL", "Jumada al-thani": "JUMADIL AKHIR",
+      "Rajab": "RAJAB", "Sha'ban": "SYABAN", "Ramadan": "RAMADAN",
+      "Shawwal": "SYAWAL", "Dhu al-Qi'dah": "ZULKAIDAH", "Dhu al-Hijjah": "ZULHIJAH"
+    };
+
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+    function formatMMSS(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60);
+    }
+
+    function formatMasehiID(d) {
+      return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d).toUpperCase();
+    }
+
+    function formatHijriyahFallback(d) {
+      var adj = new Date(d.getTime() + config.hijriOffset * 86400000);
+      try {
+        var fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(adj);
+        return (fmt.replace(/\s*H$/i, "") + " H").toUpperCase();
+      } catch (e) { return ""; }
+    }
+
+    function terapkanHijriyahDariApi(h) {
+      if (!h || !h.day || !h.year) return null;
+      var dayNum = (parseInt(h.day, 10) || 1) + config.hijriOffset;
+      var monthName = BULAN_HIJRIYAH_ID[String((h.month && h.month.en) || "").trim()] || String((h.month && h.month.en) || "").toUpperCase();
+      return (dayNum + " " + monthName + " " + h.year + " H").toUpperCase();
     }
 
     function updateCombinedDate() {
       var now = new Date();
-      var masehiEl = document.getElementById("date-masehi");
-      var hijriEl = document.getElementById("date-hijriyah");
-
-      if (masehiEl) {
-        masehiEl.textContent = formatMasehiID(now);
-      }
-
-      if (hijriEl) {
-        var hijriText = hijriApiCacheText || formatHijriyahFallback(now);
-        if (hijriText) {
-          hijriEl.textContent = hijriText;
-        }
-      }
+      var mEl = document.getElementById("date-masehi");
+      var hEl = document.getElementById("date-hijriyah");
+      if (mEl) mEl.textContent = formatMasehiID(now);
+      if (hEl) hEl.textContent = hijriApiCacheText || formatHijriyahFallback(now);
     }
 
-    function updateDigitalClock() {
+    function updateClock() {
       var el = document.getElementById("clock");
       if (!el) return;
       var now = new Date();
-      el.textContent =
-        pad2(now.getHours()) + ":" +
-        pad2(now.getMinutes()) + ":" +
-        pad2(now.getSeconds()) + " WIB";
+      el.textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds()) + " WIB";
     }
-
-    updateCombinedDate();
-    updateDigitalClock();
-    setInterval(updateCombinedDate, 60 * 1000);
-    setInterval(updateDigitalClock, 1000);
-  </script>
-
-  <script>
-    var KOREKSI_MENIT = {
-      subuh: +3,
-      zuhur: +4,
-      asar: +3,
-      magrib: +8,
-      isya: +3
-    };
-
-    var JADWAL_AWAL = {
-      subuh: "04:03",
-      zuhur: "11:44",
-      asar: "15:10",
-      magrib: "18:04",
-      isya: "19:15"
-    };
-
-    var CACHE_KEY = "alkaromah_jadwal_otomatis_v4";
-    var jadwalAktif = {
-      subuh: JADWAL_AWAL.subuh,
-      zuhur: JADWAL_AWAL.zuhur,
-      asar: JADWAL_AWAL.asar,
-      magrib: JADWAL_AWAL.magrib,
-      isya: JADWAL_AWAL.isya
-    };
 
     function tambahMenit(hhmm, selisih) {
       var parts = String(hhmm || "00:00").split(":");
-      var jam = parseInt(parts[0], 10) || 0;
-      var menit = parseInt(parts[1], 10) || 0;
-      var total = (((jam * 60 + menit + (parseInt(selisih, 10) || 0)) % 1440) + 1440) % 1440;
+      var total = (((parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0) + (parseInt(selisih, 10) || 0)) % 1440 + 1440) % 1440;
       return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
-    }
-
-    function terapkanKoreksi(jadwal) {
-      if (!jadwal) return JADWAL_AWAL;
-      return {
-        subuh: tambahMenit(jadwal.subuh, KOREKSI_MENIT.subuh),
-        zuhur: tambahMenit(jadwal.zuhur, KOREKSI_MENIT.zuhur),
-        asar: tambahMenit(jadwal.asar, KOREKSI_MENIT.asar),
-        magrib: tambahMenit(jadwal.magrib, KOREKSI_MENIT.magrib),
-        isya: tambahMenit(jadwal.isya, KOREKSI_MENIT.isya)
-      };
     }
 
     function keMenit(hhmm) {
@@ -734,7 +1047,103 @@
 
     function setText(id, val) {
       var el = document.getElementById(id);
-      if (el && val) el.textContent = val;
+      if (el && val !== undefined && val !== null) el.textContent = val;
+    }
+
+    function getIqamahSeconds(prayerName) {
+      var key = String(prayerName || "").toLowerCase();
+      var isFriday = new Date().getDay() === 5;
+      if (key === "zuhur" && isFriday) {
+        return Math.max(1, Number(config.jumatIqamahMinutes) || 15) * 60;
+      }
+      var mins = Number(config.iqamahMinutes[key]);
+      if (!mins || mins < 1) mins = 10;
+      return mins * 60;
+    }
+
+    function renderRitualOverlay() {
+      var overlay = document.getElementById("azan-overlay");
+      var timerEl = document.getElementById("phase-timer");
+
+      overlay.classList.remove("phase-azan", "phase-iqamah", "phase-sholat");
+
+      if (!ritualState.active) {
+        document.body.classList.remove("mode-ritual-clean");
+        overlay.classList.remove("show");
+        return;
+      }
+
+      document.body.classList.add("mode-ritual-clean");
+      overlay.classList.add("phase-" + ritualState.phase, "show");
+
+      var pUpper = String(ritualState.prayer || "").toUpperCase();
+      var isFridayZuhur = ritualState.prayer === "Zuhur" && new Date().getDay() === 5;
+
+      if (ritualState.phase === "azan") {
+        setText("phase-tag", "WAKTU AZAN • " + formatMMSS(ritualState.remainingSec));
+        setText("azan-title", isFridayZuhur ? "AZAN JUMAT" : "AZAN " + pUpper);
+        timerEl.style.display = "none";
+        setText("azan-subtitle", "MOHON TENANG & MENYIMAK AZAN");
+      } else if (ritualState.phase === "iqamah") {
+        setText("phase-tag", isFridayZuhur ? "MENUJU SHALAT JUMAT" : "MENUJU IQAMAH");
+        setText("azan-title", isFridayZuhur ? "PERSIAPAN JUMAT" : "IQAMAH " + pUpper);
+        timerEl.style.display = "block";
+        timerEl.textContent = formatMMSS(ritualState.remainingSec);
+        setText("azan-subtitle", "LURUSKAN & RAPATKAN SHAF — MASJID AL-KAROMAH CIPARAY");
+      } else if (ritualState.phase === "sholat") {
+        setText("phase-tag", "SEDANG BERLANGSUNG");
+        setText("azan-title", isFridayZuhur ? "SHALAT JUMAT" : "SHALAT " + pUpper);
+        timerEl.style.display = "block";
+        timerEl.textContent = formatMMSS(ritualState.remainingSec);
+        setText("azan-subtitle", "HARAP NONAKTIFKAN NADA DERING & JAGA KEKHUSYUKAN");
+      }
+    }
+
+    function startRitualFlow(prayerName) {
+      ritualState.active = true;
+      ritualState.prayer = prayerName || "Subuh";
+      ritualState.phase = "azan";
+      ritualState.remainingSec = Math.max(1, Number(config.azanMinutes) || 3) * 60;
+      renderRitualOverlay();
+    }
+
+    function advanceRitualPhase() {
+      if (!ritualState.active) return;
+      if (ritualState.phase === "azan") {
+        ritualState.phase = "iqamah";
+        ritualState.remainingSec = getIqamahSeconds(ritualState.prayer);
+        playBeep(1046, 320);
+        renderRitualOverlay();
+      } else if (ritualState.phase === "iqamah") {
+        ritualState.phase = "sholat";
+        ritualState.remainingSec = Math.max(1, Number(config.sholatMinutes) || 10) * 60;
+        playBeep(784, 240);
+        renderRitualOverlay();
+      } else {
+        stopRitualFlow();
+      }
+    }
+
+    function stopRitualFlow() {
+      ritualState.active = false;
+      ritualState.phase = "idle";
+      ritualState.remainingSec = 0;
+      renderRitualOverlay();
+    }
+
+    function tickRitualFlow() {
+      if (!ritualState.active) return;
+      ritualState.remainingSec -= 1;
+
+      if (ritualState.phase === "iqamah" && ritualState.remainingSec > 0 && ritualState.remainingSec <= 5) {
+        playBeep(920, 160);
+      }
+
+      if (ritualState.remainingSec <= 0) {
+        advanceRitualPhase();
+      } else {
+        renderRitualOverlay();
+      }
     }
 
     function sorotWaktuSelanjutnya() {
@@ -753,6 +1162,13 @@
 
       for (var i = 0; i < daftar.length; i++) {
         var targetDetik = keMenit(daftar[i].waktu) * 60;
+        if (targetDetik === detikSekarang && !ritualState.active) {
+          var triggerKey = now.toDateString() + "-" + daftar[i].nama;
+          if (lastTriggeredAzanKey !== triggerKey) {
+            lastTriggeredAzanKey = triggerKey;
+            startRitualFlow(daftar[i].nama);
+          }
+        }
         if (targetDetik > detikSekarang) {
           berikutnya = daftar[i];
           selisihDetik = targetDetik - detikSekarang;
@@ -761,28 +1177,35 @@
       }
 
       if (selisihDetik === null) {
-        var subuhBesokDetik = keMenit(daftar[0].waktu) * 60 + 86400;
-        selisihDetik = subuhBesokDetik - detikSekarang;
+        selisihDetik = (keMenit(daftar[0].waktu) * 60 + 86400) - detikSekarang;
       }
 
-      var items = document.querySelectorAll(".dock-item");
-      for (var j = 0; j < items.length; j++) {
-        items[j].classList.toggle("is-next", items[j].getAttribute("data-prayer") === berikutnya.nama);
-      }
+      var targetPrayer = selectedPrayer ? daftar.find(function (d) { return d.nama === selectedPrayer; }) || berikutnya : berikutnya;
+      var targetDetikFokus = keMenit(targetPrayer.waktu) * 60;
+      var sisaFokus = targetDetikFokus > detikSekarang ? targetDetikFokus - detikSekarang : (targetDetikFokus + 86400) - detikSekarang;
 
-      var jamSisa = Math.floor(selisihDetik / 3600);
-      var menitSisa = Math.floor((selisihDetik % 3600) / 60);
-      var detikSisa = selisihDetik % 60;
-      var infoEl = document.getElementById("countdown-info");
-      if (infoEl) {
-        infoEl.textContent =
-          "MENUJU " + berikutnya.nama.toUpperCase() + " (" + berikutnya.waktu + ") • " +
-          pad2(jamSisa) + ":" + pad2(menitSisa) + ":" + pad2(detikSisa);
-      }
+      document.querySelectorAll(".dock-item").forEach(function (item) {
+        var pName = item.getAttribute("data-prayer");
+        item.classList.toggle("is-next", pName === berikutnya.nama);
+        item.classList.toggle("is-selected", selectedPrayer === pName);
+      });
+
+      var jamSisa = Math.floor(sisaFokus / 3600);
+      var menitSisa = Math.floor((sisaFokus % 3600) / 60);
+      var detikSisa = sisaFokus % 60;
+      var prefix = selectedPrayer ? "FOKUS " : "MENUJU ";
+      setText("countdown-info", prefix + targetPrayer.nama.toUpperCase() + " (" + targetPrayer.waktu + ") • " + pad2(jamSisa) + ":" + pad2(menitSisa) + ":" + pad2(detikSisa));
     }
 
-    function tampilkanJadwal(jadwalDasar) {
-      jadwalAktif = terapkanKoreksi(jadwalDasar);
+    function tampilkanJadwal(dasar) {
+      var c = config.corrections;
+      jadwalAktif = {
+        subuh: tambahMenit(dasar.subuh, c.subuh),
+        zuhur: tambahMenit(dasar.zuhur, c.zuhur),
+        asar: tambahMenit(dasar.asar, c.asar),
+        magrib: tambahMenit(dasar.magrib, c.magrib),
+        isya: tambahMenit(dasar.isya, c.isya)
+      };
       setText("dock-subuh", jadwalAktif.subuh);
       setText("dock-zuhur", jadwalAktif.zuhur);
       setText("dock-asar", jadwalAktif.asar);
@@ -795,104 +1218,303 @@
       return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
     }
 
-    function ambilCache(tanggalKey) {
-      try {
-        var raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-        var data = JSON.parse(raw);
-        if (data && data.tanggalKey === tanggalKey && data.jadwal) {
-          return data;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function simpanCache(tanggalKey, jadwal, hijriText) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          tanggalKey: tanggalKey,
-          jadwal: jadwal,
-          hijriText: hijriText || null
-        }));
-      } catch (e) {}
-    }
-
-    async function muatJadwalOtomatis() {
-      var sekarang = new Date();
-      var tanggalKey = kunciTanggal(sekarang);
-
-      var cached = ambilCache(tanggalKey);
-      if (cached) {
-        if (cached.hijriText) {
-          hijriApiCacheText = cached.hijriText;
-          updateCombinedDate();
-        }
-        tampilkanJadwal(cached.jadwal);
-        return;
+    async function muatJadwalOtomatis(forceApi) {
+      var now = new Date();
+      var key = kunciTanggal(now);
+      if (!forceApi) {
+        try {
+          var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached && cached.tanggalKey === key && cached.jadwal) {
+            if (cached.hijriText) { hijriApiCacheText = cached.hijriText; updateCombinedDate(); }
+            tampilkanJadwal(cached.jadwal);
+            return;
+          }
+        } catch (e) {}
       }
 
-      var dd = pad2(sekarang.getDate());
-      var mm = pad2(sekarang.getMonth() + 1);
-      var yyyy = sekarang.getFullYear();
-
-      var url = "https://api.aladhan.com/v1/timings/" + dd + "-" + mm + "-" + yyyy +
-        "?latitude=-7.0439&longitude=107.7056&method=20";
-
+      var url = "https://api.aladhan.com/v1/timings/" + pad2(now.getDate()) + "-" + pad2(now.getMonth() + 1) + "-" + now.getFullYear() + "?latitude=-7.0439&longitude=107.7056&method=20";
       try {
         var res = await fetch(url);
         if (!res.ok) return;
         var json = await res.json();
         var t = json && json.data && json.data.timings;
-        var hijriObj = json && json.data && json.data.date && json.data.date.hijri;
+        var h = json && json.data && json.data.date && json.data.date.hijri;
         if (!t) return;
-
-        var jadwalBaru = {
+        var dasar = {
           subuh: String(t.Fajr || "").slice(0, 5),
           zuhur: String(t.Dhuhr || "").slice(0, 5),
           asar: String(t.Asr || "").slice(0, 5),
           magrib: String(t.Maghrib || "").slice(0, 5),
           isya: String(t.Isha || "").slice(0, 5)
         };
-
-        var hijriFormatted = terapkanHijriyahDariApi(hijriObj);
-        if (hijriFormatted) {
-          hijriApiCacheText = hijriFormatted;
-          updateCombinedDate();
-        }
-
-        if (jadwalBaru.subuh && jadwalBaru.zuhur && jadwalBaru.asar && jadwalBaru.magrib && jadwalBaru.isya) {
-          simpanCache(tanggalKey, jadwalBaru, hijriFormatted);
-          tampilkanJadwal(jadwalBaru);
-        }
+        var hText = terapkanHijriyahDariApi(h);
+        if (hText) { hijriApiCacheText = hText; updateCombinedDate(); }
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ tanggalKey: key, jadwal: dasar, hijriText: hText }));
+        tampilkanJadwal(dasar);
       } catch (e) {}
     }
 
-    var slides = document.querySelectorAll(".slide");
+    /* =========================================
+       RENDER SLIDES & MARQUEE INTERAKTIF
+       ========================================= */
     var currentIndex = 0;
+    var isPlaying = true;
     var slideTimer = null;
 
-    function jadwalSlideBerikutnya() {
-      clearTimeout(slideTimer);
+    function renderSlides() {
+      var container = document.getElementById("slides-container");
+      var dots = document.getElementById("slide-dots");
+      container.innerHTML = "";
+      dots.innerHTML = "";
+
+      if (currentIndex >= config.slides.length) currentIndex = 0;
+
+      config.slides.forEach(function (s, idx) {
+        var div = document.createElement("div");
+        div.className = "slide " + (s.theme || "bg-dark") + (idx === currentIndex ? " active" : "");
+        div.setAttribute("data-duration", String(Number(s.duration) || 4500));
+        div.innerHTML = "<h1>" + escapeHtml(s.title) + "</h1><p>" + escapeHtml(s.subtitle) + "</p>";
+        container.appendChild(div);
+
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "slide-dot" + (idx === currentIndex ? " active" : "");
+        dot.setAttribute("aria-label", "Slide " + (idx + 1));
+        dot.addEventListener("click", function () { goToSlide(idx); });
+        dots.appendChild(dot);
+      });
+      scheduleSlide();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    function goToSlide(idx) {
+      var slides = document.querySelectorAll(".slide");
+      var dots = document.querySelectorAll(".slide-dot");
       if (!slides.length) return;
-      var aktif = slides[currentIndex];
-      var duration = parseInt(aktif.getAttribute("data-duration"), 10) || 4000;
-      slideTimer = setTimeout(function () {
-        slides[currentIndex].classList.remove("active");
-        currentIndex = (currentIndex + 1) % slides.length;
-        slides[currentIndex].classList.add("active");
-        jadwalSlideBerikutnya();
-      }, duration);
+      currentIndex = ((idx % slides.length) + slides.length) % slides.length;
+      slides.forEach(function (el, i) { el.classList.toggle("active", i === currentIndex); });
+      dots.forEach(function (el, i) { el.classList.toggle("active", i === currentIndex); });
+      scheduleSlide();
     }
 
-    if (slides.length > 0) {
-      jadwalSlideBerikutnya();
+    function scheduleSlide() {
+      clearTimeout(slideTimer);
+      var slides = document.querySelectorAll(".slide");
+      if (!isPlaying || !slides.length) return;
+      var dur = parseInt(slides[currentIndex].getAttribute("data-duration"), 10) || 4500;
+      slideTimer = setTimeout(function () { goToSlide(currentIndex + 1); }, dur);
     }
 
+    function renderMarquee() {
+      var track = document.getElementById("marquee-track");
+      var phrases = config.marquee.map(function (t) {
+        return '<span class="marquee-phrase">' + escapeHtml(t) + '</span>';
+      }).join("");
+      track.innerHTML =
+        '<div class="marquee-item">' + phrases + '</div>' +
+        '<div class="marquee-item" aria-hidden="true">' + phrases + '</div>';
+    }
+
+    /* =========================================
+       DRAWER PENGATURAN & EVENT INTERAKTIF
+       ========================================= */
+    var drawer = document.getElementById("settings-drawer");
+    var draftSlides = [];
+
+    function renderSlideEditor() {
+      var list = document.getElementById("slide-editor-list");
+      list.innerHTML = "";
+      draftSlides.forEach(function (s, idx) {
+        var box = document.createElement("div");
+        box.className = "slide-editor-item";
+        box.innerHTML =
+          '<input type="text" class="drawer-input ed-title" value="' + escapeHtml(s.title) + '" placeholder="Judul Slide">' +
+          '<input type="text" class="drawer-input ed-sub" value="' + escapeHtml(s.subtitle) + '" placeholder="Subjudul Slide">' +
+          '<div style="display:flex;gap:8px;">' +
+            '<select class="drawer-input ed-theme">' +
+              '<option value="bg-dark"' + (s.theme === "bg-dark" ? " selected" : "") + '>Tema Gelap</option>' +
+              '<option value="bg-accent"' + (s.theme === "bg-accent" ? " selected" : "") + '>Tema Kuning</option>' +
+              '<option value="bg-brand"' + (s.theme === "bg-brand" ? " selected" : "") + '>Tema Brand</option>' +
+            '</select>' +
+            '<input type="number" class="drawer-input ed-dur" value="' + (s.duration || 4500) + '" step="500" min="1500" style="width:120px;">' +
+            '<button type="button" class="ui-btn ed-del">Hapus</button>' +
+          '</div>';
+
+        box.querySelector(".ed-title").addEventListener("input", function (e) { draftSlides[idx].title = e.target.value; });
+        box.querySelector(".ed-sub").addEventListener("input", function (e) { draftSlides[idx].subtitle = e.target.value; });
+        box.querySelector(".ed-theme").addEventListener("change", function (e) { draftSlides[idx].theme = e.target.value; });
+        box.querySelector(".ed-dur").addEventListener("change", function (e) { draftSlides[idx].duration = Number(e.target.value) || 4500; });
+        box.querySelector(".ed-del").addEventListener("click", function () {
+          if (draftSlides.length <= 1) return;
+          draftSlides.splice(idx, 1);
+          renderSlideEditor();
+        });
+        list.appendChild(box);
+      });
+    }
+
+    function openDrawer() {
+      draftSlides = JSON.parse(JSON.stringify(config.slides));
+      document.getElementById("cfg-hijri-offset").value = config.hijriOffset;
+      document.getElementById("cfg-azan-min").value = config.azanMinutes;
+      document.getElementById("cfg-sholat-min").value = config.sholatMinutes;
+      document.getElementById("cfg-jumat-iq-min").value = config.jumatIqamahMinutes;
+      document.getElementById("cfg-beep-enabled").checked = !!config.beepEnabled;
+      document.getElementById("iq-subuh").value = config.iqamahMinutes.subuh;
+      document.getElementById("iq-zuhur").value = config.iqamahMinutes.zuhur;
+      document.getElementById("iq-asar").value = config.iqamahMinutes.asar;
+      document.getElementById("iq-magrib").value = config.iqamahMinutes.magrib;
+      document.getElementById("iq-isya").value = config.iqamahMinutes.isya;
+      document.getElementById("off-subuh").value = config.corrections.subuh;
+      document.getElementById("off-zuhur").value = config.corrections.zuhur;
+      document.getElementById("off-asar").value = config.corrections.asar;
+      document.getElementById("off-magrib").value = config.corrections.magrib;
+      document.getElementById("off-isya").value = config.corrections.isya;
+      document.getElementById("cfg-marquee").value = config.marquee.join("\n");
+      renderSlideEditor();
+      drawer.classList.add("open");
+      document.body.classList.remove("controls-hidden");
+    }
+
+    document.getElementById("btn-settings").addEventListener("click", openDrawer);
+    document.getElementById("btn-close-settings").addEventListener("click", function () {
+      drawer.classList.remove("open");
+      bumpControls();
+    });
+
+    document.getElementById("btn-add-slide").addEventListener("click", function () {
+      draftSlides.push({ title: "INFO KAJIAN", subtitle: "MASJID AL-KAROMAH CIPARAY", theme: "bg-dark", duration: 5000 });
+      renderSlideEditor();
+    });
+
+    document.getElementById("btn-save-config").addEventListener("click", function () {
+      config.hijriOffset = Math.max(-2, Math.min(2, parseInt(document.getElementById("cfg-hijri-offset").value, 10) || 0));
+      config.azanMinutes = Math.max(1, parseInt(document.getElementById("cfg-azan-min").value, 10) || 3);
+      config.sholatMinutes = Math.max(1, parseInt(document.getElementById("cfg-sholat-min").value, 10) || 10);
+      config.jumatIqamahMinutes = Math.max(1, parseInt(document.getElementById("cfg-jumat-iq-min").value, 10) || 15);
+      config.beepEnabled = !!document.getElementById("cfg-beep-enabled").checked;
+      config.iqamahMinutes = {
+        subuh: Math.max(1, parseInt(document.getElementById("iq-subuh").value, 10) || 10),
+        zuhur: Math.max(1, parseInt(document.getElementById("iq-zuhur").value, 10) || 10),
+        asar: Math.max(1, parseInt(document.getElementById("iq-asar").value, 10) || 10),
+        magrib: Math.max(1, parseInt(document.getElementById("iq-magrib").value, 10) || 10),
+        isya: Math.max(1, parseInt(document.getElementById("iq-isya").value, 10) || 10)
+      };
+      config.corrections = {
+        subuh: parseInt(document.getElementById("off-subuh").value, 10) || 0,
+        zuhur: parseInt(document.getElementById("off-zuhur").value, 10) || 0,
+        asar: parseInt(document.getElementById("off-asar").value, 10) || 0,
+        magrib: parseInt(document.getElementById("off-magrib").value, 10) || 0,
+        isya: parseInt(document.getElementById("off-isya").value, 10) || 0
+      };
+      config.slides = draftSlides.length ? JSON.parse(JSON.stringify(draftSlides)) : JSON.parse(JSON.stringify(DEFAULT_CONFIG.slides));
+      var lines = document.getElementById("cfg-marquee").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      config.marquee = lines.length ? lines : DEFAULT_CONFIG.marquee.slice();
+
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      syncMuteButton();
+      hijriApiCacheText = null;
+      renderSlides();
+      renderMarquee();
+      updateCombinedDate();
+      muatJadwalOtomatis(true);
+      drawer.classList.remove("open");
+      bumpControls();
+    });
+
+    document.getElementById("btn-sync-api").addEventListener("click", function () { muatJadwalOtomatis(true); });
+    document.getElementById("btn-reset-auto-prayer").addEventListener("click", function () { selectedPrayer = null; sorotWaktuSelanjutnya(); });
+    document.getElementById("btn-reset-config").addEventListener("click", function () {
+      localStorage.removeItem(CONFIG_KEY);
+      localStorage.removeItem(CACHE_KEY);
+      config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      syncMuteButton();
+      hijriApiCacheText = null;
+      renderSlides();
+      renderMarquee();
+      updateCombinedDate();
+      muatJadwalOtomatis(true);
+      drawer.classList.remove("open");
+      bumpControls();
+    });
+
+    document.getElementById("btn-mute").addEventListener("click", function () {
+      config.beepEnabled = !config.beepEnabled;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      syncMuteButton();
+    });
+
+    document.getElementById("btn-prev-slide").addEventListener("click", function () { goToSlide(currentIndex - 1); });
+    document.getElementById("arrow-prev").addEventListener("click", function () { goToSlide(currentIndex - 1); });
+    document.getElementById("btn-next-slide").addEventListener("click", function () { goToSlide(currentIndex + 1); });
+    document.getElementById("arrow-next").addEventListener("click", function () { goToSlide(currentIndex + 1); });
+
+    document.getElementById("btn-toggle-play").addEventListener("click", function (e) {
+      isPlaying = !isPlaying;
+      e.currentTarget.textContent = isPlaying ? "Pause" : "Play";
+      e.currentTarget.classList.toggle("active", !isPlaying);
+      scheduleSlide();
+    });
+
+    document.getElementById("btn-test-azan").addEventListener("click", function () { startRitualFlow("Magrib"); });
+    document.getElementById("btn-skip-phase").addEventListener("click", advanceRitualPhase);
+    document.getElementById("btn-close-azan").addEventListener("click", stopRitualFlow);
+
+    var autoHideTimer = null;
+    function bumpControls() {
+      document.body.classList.remove("controls-hidden");
+      clearTimeout(autoHideTimer);
+      if (document.getElementById("btn-hide-ui").classList.contains("active")) {
+        autoHideTimer = setTimeout(function () {
+          if (!drawer.classList.contains("open")) document.body.classList.add("controls-hidden");
+        }, 4000);
+      }
+    }
+
+    document.getElementById("btn-hide-ui").addEventListener("click", function (e) {
+      e.currentTarget.classList.toggle("active");
+      bumpControls();
+    });
+    document.addEventListener("mousemove", bumpControls);
+
+    document.querySelectorAll(".dock-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        var pName = item.getAttribute("data-prayer");
+        selectedPrayer = selectedPrayer === pName ? null : pName;
+        sorotWaktuSelanjutnya();
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (drawer.classList.contains("open") && e.target.tagName !== "BODY") return;
+      if (e.key === "ArrowRight") goToSlide(currentIndex + 1);
+      else if (e.key === "ArrowLeft") goToSlide(currentIndex - 1);
+      else if (e.key === " ") { e.preventDefault(); document.getElementById("btn-toggle-play").click(); }
+      else if (e.key === "s" || e.key === "S") openDrawer();
+      else if (e.key === "h" || e.key === "H") document.getElementById("btn-hide-ui").click();
+      else if (e.key === "m" || e.key === "M") document.getElementById("btn-mute").click();
+      else if (e.key === "f" || e.key === "F") { e.preventDefault(); document.getElementById("fs-toggle").click(); }
+    });
+
+    syncMuteButton();
+    renderSlides();
+    renderMarquee();
+    updateCombinedDate();
+    updateClock();
     tampilkanJadwal(JADWAL_AWAL);
-    muatJadwalOtomatis();
-    setInterval(sorotWaktuSelanjutnya, 1000);
-    setInterval(muatJadwalOtomatis, 5 * 60 * 1000);
-  </script>
+    muatJadwalOtomatis(false);
+    bumpControls();
 
+    setInterval(updateClock, 1000);
+    setInterval(sorotWaktuSelanjutnya, 1000);
+    setInterval(tickRitualFlow, 1000);
+    setInterval(updateCombinedDate, 60 * 1000);
+    setInterval(function () { muatJadwalOtomatis(false); }, 5 * 60 * 1000);
+  </script>
 </body>
 </html>
