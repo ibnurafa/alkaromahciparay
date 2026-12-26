@@ -36,7 +36,7 @@
 
     /* =========================================
        MODE RITUAL BERSIH (AZAN, IQAMAH, SHOLAT):
-       HIDE SEMUA KECUALI LATAR ANIMASI (.cyber-bg)
+       HIDE SEMUA KECUALI LATAR ANIMASI (.cyber-bg / #timelineCanvas)
        ========================================= */
     body.mode-ritual-clean .control-bar,
     body.mode-ritual-clean .slide-nav-floating,
@@ -48,6 +48,29 @@
     body.mode-ritual-clean .marquee-container,
     body.mode-ritual-clean .settings-drawer {
       display: none !important;
+    }
+
+    /* =========================================
+       CANVAS LATAR: MULTIVERSE TIMELINE
+       ========================================= */
+    #timelineCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      display: none;
+      background-color: #03050a;
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    body.bg-multiverse .cyber-bg {
+      display: none !important;
+    }
+
+    body.bg-multiverse #timelineCanvas {
+      display: block;
     }
 
     /* =========================================
@@ -714,6 +737,7 @@
     <div class="hud-corner bl" aria-hidden="true"></div>
     <div class="hud-corner br" aria-hidden="true"></div>
 
+    <!-- LATAR 1: CYBER GRID -->
     <div class="cyber-bg" aria-hidden="true">
       <div class="cyber-grid"></div>
       <div class="scan-beam"></div>
@@ -724,6 +748,9 @@
         <circle cx="200" cy="200" r="115" stroke-width="1" opacity="0.7" />
       </svg>
     </div>
+
+    <!-- LATAR 2: MULTIVERSE TIMELINE -->
+    <canvas id="timelineCanvas" aria-hidden="true"></canvas>
 
     <div class="clock-bar">
       <div class="clock-date" id="date-combined">
@@ -779,6 +806,14 @@
       <div class="drawer-header">
         <h3>Pengaturan DKM</h3>
         <button type="button" class="ui-btn" id="btn-close-settings">Tutup</button>
+      </div>
+
+      <div class="drawer-section">
+        <label for="cfg-bg-mode">Latar Belakang Animasi</label>
+        <select id="cfg-bg-mode" class="drawer-input">
+          <option value="cyber">Cyber Grid (Default)</option>
+          <option value="multiverse">Multiverse Timeline (Canvas Interaktif)</option>
+        </select>
       </div>
 
       <div class="drawer-section">
@@ -899,10 +934,342 @@
       syncLabel();
     })();
 
+    /* =========================================
+       ENGINE LATAR: MULTIVERSE TIMELINE (CANVAS)
+       ========================================= */
+    var MultiverseBG = (function () {
+      var canvas = document.getElementById("timelineCanvas");
+      var ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
+      var rafId = null;
+      var active = false;
+      var width = 0;
+      var height = 0;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      var PALETTE = {
+        bg: "#03050a",
+        core: "#fffbeb",
+        gold: "#fbbf24",
+        amber: "#f59e0b",
+        bronze: "#b45309",
+        violet: "#9b6bff",
+        cyan: "#7dd3fc"
+      };
+
+      var state = {
+        time: 0,
+        mouse: { x: 0, y: 0, targetX: 0, targetY: 0 },
+        timelines: [],
+        branches: [],
+        flares: []
+      };
+
+      function createTimeline(index, total) {
+        var norm = total > 1 ? (index / (total - 1)) - 0.5 : 0;
+        return {
+          baseY: height * (0.5 + norm * 0.34),
+          amp1: 18 + Math.random() * 42,
+          amp2: 8 + Math.random() * 24,
+          freq1: 0.0032 + Math.random() * 0.0035,
+          freq2: 0.0075 + Math.random() * 0.0055,
+          speed: 0.75 + Math.random() * 1.15,
+          phase: Math.random() * Math.PI * 2,
+          width: 0.9 + Math.random() * 2.1,
+          depth: 0.4 + Math.random() * 0.8,
+          tone: Math.random()
+        };
+      }
+
+      function createBranch(originX, originY, angleBias, lengthScale) {
+        if (angleBias === undefined) angleBias = null;
+        if (lengthScale === undefined) lengthScale = 1;
+        var dir = angleBias !== null
+          ? angleBias + (Math.random() - 0.5) * 0.7
+          : (Math.random() > 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.35;
+
+        return {
+          x: originX,
+          y: originY,
+          angle: dir,
+          curve: (Math.random() - 0.5) * 0.032,
+          length: (160 + Math.random() * 340) * lengthScale,
+          segments: 20,
+          speed: 1.2 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2,
+          width: 0.8 + Math.random() * 1.8,
+          life: 1.0,
+          decay: 0.0045 + Math.random() * 0.0055,
+          tone: Math.random()
+        };
+      }
+
+      function initTimelines() {
+        state.timelines = [];
+        var count = Math.max(18, Math.min(44, Math.floor(height / 24)));
+        for (var i = 0; i < count; i++) {
+          state.timelines.push(createTimeline(i, count));
+        }
+
+        state.branches = [];
+        for (var j = 0; j < 16; j++) {
+          var tl = state.timelines[Math.floor(Math.random() * state.timelines.length)];
+          var ox = width * (0.2 + Math.random() * 0.6);
+          var oy = tl ? tl.baseY : height * 0.5;
+          state.branches.push(createBranch(ox, oy));
+        }
+      }
+
+      function resize() {
+        if (!canvas || !ctx) return;
+        var rect = canvas.parentElement.getBoundingClientRect();
+        width = canvas.parentElement.clientWidth || window.innerWidth || 1920;
+        height = 1080;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initTimelines();
+      }
+
+      function spawnCollisionFlare(x, y, intensity) {
+        if (intensity === undefined) intensity = 1;
+        state.flares.push({
+          x: x,
+          y: y,
+          radius: 4,
+          maxRadius: (48 + Math.random() * 44) * intensity,
+          alpha: Math.min(1, 0.78 * intensity),
+          decay: 0.026 + Math.random() * 0.014
+        });
+      }
+
+      function triggerSparkBranches(x, y) {
+        var count = 6 + Math.floor(Math.random() * 5);
+        for (var i = 0; i < count; i++) {
+          var angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+          state.branches.push(createBranch(x, y, angle, 0.7 + Math.random() * 0.75));
+        }
+        spawnCollisionFlare(x, y, 1.25);
+      }
+
+      function colorForTone(tone) {
+        if (tone > 0.78) return PALETTE.core;
+        if (tone > 0.52) return PALETTE.gold;
+        if (tone > 0.25) return PALETTE.amber;
+        return tone > 0.1 ? PALETTE.violet : PALETTE.cyan;
+      }
+
+      function drawTimelines(px, py) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+
+        var step = 28;
+        var intersections = [];
+
+        for (var i = 0; i < state.timelines.length; i++) {
+          var tl = state.timelines[i];
+          var pts = [];
+
+          for (var x = -step; x <= width + step; x += step) {
+            var wave1 = Math.sin(x * tl.freq1 - state.time * tl.speed + tl.phase) * tl.amp1;
+            var wave2 = Math.cos(x * tl.freq2 + state.time * tl.speed * 0.7 + tl.phase) * tl.amp2;
+            var y = tl.baseY + wave1 + wave2 + py * tl.depth;
+            var ox = x + px * tl.depth;
+            pts.push({ x: ox, y: y });
+          }
+
+          var strokeCol = colorForTone(tl.tone);
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (var k = 1; k < pts.length; k++) {
+            ctx.lineTo(pts[k].x, pts[k].y);
+          }
+          ctx.strokeStyle = strokeCol;
+          ctx.globalAlpha = 0.14 * tl.depth;
+          ctx.lineWidth = tl.width * 3.6;
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.62 * tl.depth;
+          ctx.lineWidth = tl.width;
+          ctx.stroke();
+
+          if (i < state.timelines.length - 1 && Math.random() < 0.18) {
+            var next = state.timelines[i + 1];
+            var idx = 4 + Math.floor(Math.random() * Math.max(1, pts.length - 8));
+            var p = pts[idx];
+            var waveNext = Math.sin(p.x * next.freq1 - state.time * next.speed + next.phase) * next.amp1;
+            var nextY = next.baseY + waveNext + py * next.depth;
+            if (Math.abs(p.y - nextY) < 12) {
+              intersections.push({ x: p.x, y: (p.y + nextY) * 0.5 });
+            }
+          }
+        }
+
+        for (var j = 0; j < Math.min(2, intersections.length); j++) {
+          if (Math.random() < 0.22) {
+            spawnCollisionFlare(intersections[j].x, intersections[j].y, 0.55);
+          }
+        }
+      }
+
+      function drawBranches(px, py) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+
+        if (state.branches.length < 18 && Math.random() < 0.08) {
+          var tl = state.timelines[Math.floor(Math.random() * state.timelines.length)];
+          if (tl) {
+            var ox = width * (0.1 + Math.random() * 0.8);
+            state.branches.push(createBranch(ox, tl.baseY));
+          }
+        }
+
+        for (var i = state.branches.length - 1; i >= 0; i--) {
+          var b = state.branches[i];
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            state.branches.splice(i, 1);
+            continue;
+          }
+
+          var curX = b.x + px * 0.7;
+          var curY = b.y + py * 0.7;
+          var curAngle = b.angle;
+          var segLen = b.length / b.segments;
+          var col = colorForTone(b.tone);
+
+          for (var s = 0; s < b.segments; s++) {
+            var t = s / b.segments;
+            var taper = Math.pow(Math.max(0, 1 - t), 1.65) * b.life;
+            curAngle += b.curve + Math.sin(state.time * b.speed + b.phase + s * 0.35) * 0.035;
+
+            var nextX = curX + Math.cos(curAngle) * segLen;
+            var nextY = curY + Math.sin(curAngle) * segLen;
+
+            ctx.beginPath();
+            ctx.moveTo(curX, curY);
+            ctx.lineTo(nextX, nextY);
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = Math.min(1, taper * 0.85);
+            ctx.lineWidth = Math.max(0.08, b.width * taper * 1.4);
+            ctx.stroke();
+
+            curX = nextX;
+            curY = nextY;
+          }
+        }
+      }
+
+      function drawFlares() {
+        ctx.globalCompositeOperation = "lighter";
+
+        for (var i = state.flares.length - 1; i >= 0; i--) {
+          var f = state.flares[i];
+          f.radius += (f.maxRadius - f.radius) * 0.12;
+          f.alpha -= f.decay;
+
+          if (f.alpha <= 0) {
+            state.flares.splice(i, 1);
+            continue;
+          }
+
+          var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
+          grad.addColorStop(0, "rgba(255, 251, 235, " + f.alpha + ")");
+          grad.addColorStop(0.35, "rgba(251, 191, 36, " + (f.alpha * 0.45) + ")");
+          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function animate() {
+        if (!active) return;
+        rafId = requestAnimationFrame(animate);
+        state.time += 0.016;
+
+        state.mouse.x += (state.mouse.targetX - state.mouse.x) * 0.055;
+        state.mouse.y += (state.mouse.targetY - state.mouse.y) * 0.055;
+
+        var px = ((state.mouse.x / (width || 1)) - 0.5) * -36;
+        var py = ((state.mouse.y / (height || 1)) - 0.5) * -24;
+
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = PALETTE.bg;
+        ctx.fillRect(0, 0, width, height);
+
+        drawTimelines(px, py);
+        drawBranches(px, py);
+        drawFlares();
+      }
+
+      function toCanvasCoords(clientX, clientY) {
+        if (!canvas) return { x: 0, y: 0 };
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = width / (rect.width || 1);
+        var scaleY = height / (rect.height || 1);
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      window.addEventListener("mousemove", function (e) {
+        if (!active) return;
+        var pos = toCanvasCoords(e.clientX, e.clientY);
+        state.mouse.targetX = pos.x;
+        state.mouse.targetY = pos.y;
+      });
+
+      window.addEventListener("touchmove", function (e) {
+        if (!active || e.touches.length === 0) return;
+        var pos = toCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        state.mouse.targetX = pos.x;
+        state.mouse.targetY = pos.y;
+      }, { passive: true });
+
+      if (canvas) {
+        canvas.addEventListener("click", function (e) {
+          if (!active) return;
+          var pos = toCanvasCoords(e.clientX, e.clientY);
+          triggerSparkBranches(pos.x, pos.y);
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        if (active) resize();
+      });
+
+      return {
+        start: function () {
+          if (active || !canvas || !ctx) return;
+          active = true;
+          resize();
+          state.mouse.x = state.mouse.targetX = width * 0.5;
+          state.mouse.y = state.mouse.targetY = height * 0.5;
+          animate();
+        },
+        stop: function () {
+          active = false;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        }
+      };
+    })();
+
     var CONFIG_KEY = "alkaromah_videotron_config_v3";
     var CACHE_KEY = "alkaromah_jadwal_otomatis_v5";
 
     var DEFAULT_CONFIG = {
+      bgMode: "cyber",
       hijriOffset: 0,
       azanMinutes: 3,
       sholatMinutes: 10,
@@ -931,6 +1298,7 @@
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         var parsed = JSON.parse(raw);
         return {
+          bgMode: parsed.bgMode === "multiverse" ? "multiverse" : "cyber",
           hijriOffset: Number(parsed.hijriOffset) || 0,
           azanMinutes: Math.max(1, Number(parsed.azanMinutes) || 3),
           sholatMinutes: Math.max(1, Number(parsed.sholatMinutes) || 10),
@@ -951,6 +1319,16 @@
     var hijriApiCacheText = null;
     var selectedPrayer = null;
     var lastTriggeredAzanKey = null;
+
+    function applyBackgroundMode() {
+      var isMulti = config.bgMode === "multiverse";
+      document.body.classList.toggle("bg-multiverse", isMulti);
+      if (isMulti) {
+        MultiverseBG.start();
+      } else {
+        MultiverseBG.stop();
+      }
+    }
 
     var ritualState = {
       active: false,
@@ -1360,6 +1738,7 @@
 
     function openDrawer() {
       draftSlides = JSON.parse(JSON.stringify(config.slides));
+      document.getElementById("cfg-bg-mode").value = config.bgMode || "cyber";
       document.getElementById("cfg-hijri-offset").value = config.hijriOffset;
       document.getElementById("cfg-azan-min").value = config.azanMinutes;
       document.getElementById("cfg-sholat-min").value = config.sholatMinutes;
@@ -1393,6 +1772,7 @@
     });
 
     document.getElementById("btn-save-config").addEventListener("click", function () {
+      config.bgMode = document.getElementById("cfg-bg-mode").value === "multiverse" ? "multiverse" : "cyber";
       config.hijriOffset = Math.max(-2, Math.min(2, parseInt(document.getElementById("cfg-hijri-offset").value, 10) || 0));
       config.azanMinutes = Math.max(1, parseInt(document.getElementById("cfg-azan-min").value, 10) || 3);
       config.sholatMinutes = Math.max(1, parseInt(document.getElementById("cfg-sholat-min").value, 10) || 10);
@@ -1417,6 +1797,7 @@
       config.marquee = lines.length ? lines : DEFAULT_CONFIG.marquee.slice();
 
       localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      applyBackgroundMode();
       syncMuteButton();
       hijriApiCacheText = null;
       renderSlides();
@@ -1433,6 +1814,7 @@
       localStorage.removeItem(CONFIG_KEY);
       localStorage.removeItem(CACHE_KEY);
       config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      applyBackgroundMode();
       syncMuteButton();
       hijriApiCacheText = null;
       renderSlides();
@@ -1501,6 +1883,7 @@
       else if (e.key === "f" || e.key === "F") { e.preventDefault(); document.getElementById("fs-toggle").click(); }
     });
 
+    applyBackgroundMode();
     syncMuteButton();
     renderSlides();
     renderMarquee();
