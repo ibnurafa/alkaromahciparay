@@ -35,8 +35,7 @@
     }
 
     /* =========================================
-       MODE RITUAL BERSIH (AZAN, IQAMAH, SHOLAT):
-       HIDE SEMUA KECUALI LATAR ANIMASI (.cyber-bg / #timelineCanvas)
+       MODE RITUAL BERSIH (AZAN, IQAMAH, SHOLAT)
        ========================================= */
     body.mode-ritual-clean .control-bar,
     body.mode-ritual-clean .slide-nav-floating,
@@ -48,29 +47,6 @@
     body.mode-ritual-clean .marquee-container,
     body.mode-ritual-clean .settings-drawer {
       display: none !important;
-    }
-
-    /* =========================================
-       CANVAS LATAR: MULTIVERSE TIMELINE
-       ========================================= */
-    #timelineCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
-      display: none;
-      background-color: #03050a;
-      pointer-events: auto;
-      cursor: crosshair;
-    }
-
-    body.bg-multiverse .cyber-bg {
-      display: none !important;
-    }
-
-    body.bg-multiverse #timelineCanvas {
-      display: block;
     }
 
     /* =========================================
@@ -95,7 +71,6 @@
       transform: translateY(-10px);
     }
 
-    /* Sembunyikan pointer mouse saat Auto-Hide aktif */
     body.controls-hidden,
     body.controls-hidden * {
       cursor: none !important;
@@ -201,7 +176,7 @@
     }
 
     /* =========================================
-       LATAR BELAKANG RINGAN (GPU FRIENDLY)
+       LATAR BELAKANG (SWITCHABLE)
        ========================================= */
     .cyber-bg {
       position: absolute;
@@ -212,6 +187,41 @@
       background:
         radial-gradient(ellipse 65% 55% at 50% 28%, rgba(34, 211, 238, 0.14), transparent 65%),
         linear-gradient(180deg, #040d18 0%, #071926 55%, #030a12 100%);
+    }
+
+    /* Mode Latar Belakang: Multiverse Timeline & Polos */
+    #timelineCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      pointer-events: none;
+    }
+
+    body.bg-multiverse .cyber-bg {
+      background: #03050a;
+    }
+
+    body.bg-multiverse .cyber-grid,
+    body.bg-multiverse .scan-beam,
+    body.bg-multiverse .hud-ring {
+      display: none;
+    }
+
+    body.bg-multiverse #timelineCanvas {
+      display: block;
+    }
+
+    body.bg-solid .cyber-bg {
+      background: #03050a;
+    }
+
+    body.bg-solid .cyber-grid,
+    body.bg-solid .scan-beam,
+    body.bg-solid .hud-ring,
+    body.bg-solid #timelineCanvas {
+      display: none;
     }
 
     .cyber-grid {
@@ -548,13 +558,6 @@
       display: flex;
     }
 
-    /* Latar seragam untuk Azan, Iqamah, dan Waktu Sholat Berlangsung */
-    .azan-overlay.phase-azan,
-    .azan-overlay.phase-iqamah,
-    .azan-overlay.phase-sholat {
-      background: transparent;
-    }
-
     .phase-tag {
       font-size: 38px;
       font-weight: 900;
@@ -719,6 +722,7 @@
       <button type="button" class="ui-btn" id="btn-prev-slide" title="Slide Sebelumnya">Prev</button>
       <button type="button" class="ui-btn" id="btn-toggle-play" title="Jeda / Lanjut Slide">Pause</button>
       <button type="button" class="ui-btn" id="btn-next-slide" title="Slide Berikutnya">Next</button>
+      <button type="button" class="ui-btn" id="btn-bg-mode" title="Ganti Latar Belakang (B)">BG: Cyber</button>
       <button type="button" class="ui-btn warn" id="btn-test-azan" title="Simulasi Alur Azan -> Iqamah -> Info Sholat">Tes Azan</button>
       <button type="button" class="ui-btn" id="btn-mute" title="Bip Jelang Iqamah">Suara: ON</button>
       <button type="button" class="ui-btn" id="btn-settings" title="Pengaturan DKM (S)">Pengaturan</button>
@@ -737,7 +741,6 @@
     <div class="hud-corner bl" aria-hidden="true"></div>
     <div class="hud-corner br" aria-hidden="true"></div>
 
-    <!-- LATAR 1: CYBER GRID -->
     <div class="cyber-bg" aria-hidden="true">
       <div class="cyber-grid"></div>
       <div class="scan-beam"></div>
@@ -747,10 +750,9 @@
         <circle cx="200" cy="200" r="152" stroke-width="2" stroke-dasharray="60 25 15 25" />
         <circle cx="200" cy="200" r="115" stroke-width="1" opacity="0.7" />
       </svg>
-    </div>
 
-    <!-- LATAR 2: MULTIVERSE TIMELINE -->
-    <canvas id="timelineCanvas" aria-hidden="true"></canvas>
+      <canvas id="timelineCanvas"></canvas>
+    </div>
 
     <div class="clock-bar">
       <div class="clock-date" id="date-combined">
@@ -812,7 +814,8 @@
         <label for="cfg-bg-mode">Latar Belakang Animasi</label>
         <select id="cfg-bg-mode" class="drawer-input">
           <option value="cyber">Cyber Grid (Default)</option>
-          <option value="multiverse">Multiverse Timeline (Canvas Interaktif)</option>
+          <option value="multiverse">Multiverse Timeline (Soft &amp; Rapat)</option>
+          <option value="solid">Polos Gelap</option>
         </select>
       </div>
 
@@ -934,337 +937,6 @@
       syncLabel();
     })();
 
-    /* =========================================
-       ENGINE LATAR: MULTIVERSE TIMELINE (CANVAS)
-       ========================================= */
-    var MultiverseBG = (function () {
-      var canvas = document.getElementById("timelineCanvas");
-      var ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
-      var rafId = null;
-      var active = false;
-      var width = 0;
-      var height = 0;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      var PALETTE = {
-        bg: "#03050a",
-        core: "#fffbeb",
-        gold: "#fbbf24",
-        amber: "#f59e0b",
-        bronze: "#b45309",
-        violet: "#9b6bff",
-        cyan: "#7dd3fc"
-      };
-
-      var state = {
-        time: 0,
-        mouse: { x: 0, y: 0, targetX: 0, targetY: 0 },
-        timelines: [],
-        branches: [],
-        flares: []
-      };
-
-      function createTimeline(index, total) {
-        var norm = total > 1 ? (index / (total - 1)) - 0.5 : 0;
-        return {
-          baseY: height * (0.5 + norm * 0.34),
-          amp1: 18 + Math.random() * 42,
-          amp2: 8 + Math.random() * 24,
-          freq1: 0.0032 + Math.random() * 0.0035,
-          freq2: 0.0075 + Math.random() * 0.0055,
-          speed: 0.75 + Math.random() * 1.15,
-          phase: Math.random() * Math.PI * 2,
-          width: 0.9 + Math.random() * 2.1,
-          depth: 0.4 + Math.random() * 0.8,
-          tone: Math.random()
-        };
-      }
-
-      function createBranch(originX, originY, angleBias, lengthScale) {
-        if (angleBias === undefined) angleBias = null;
-        if (lengthScale === undefined) lengthScale = 1;
-        var dir = angleBias !== null
-          ? angleBias + (Math.random() - 0.5) * 0.7
-          : (Math.random() > 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.35;
-
-        return {
-          x: originX,
-          y: originY,
-          angle: dir,
-          curve: (Math.random() - 0.5) * 0.032,
-          length: (160 + Math.random() * 340) * lengthScale,
-          segments: 20,
-          speed: 1.2 + Math.random() * 1.8,
-          phase: Math.random() * Math.PI * 2,
-          width: 0.8 + Math.random() * 1.8,
-          life: 1.0,
-          decay: 0.0045 + Math.random() * 0.0055,
-          tone: Math.random()
-        };
-      }
-
-      function initTimelines() {
-        state.timelines = [];
-        var count = Math.max(18, Math.min(44, Math.floor(height / 24)));
-        for (var i = 0; i < count; i++) {
-          state.timelines.push(createTimeline(i, count));
-        }
-
-        state.branches = [];
-        for (var j = 0; j < 16; j++) {
-          var tl = state.timelines[Math.floor(Math.random() * state.timelines.length)];
-          var ox = width * (0.2 + Math.random() * 0.6);
-          var oy = tl ? tl.baseY : height * 0.5;
-          state.branches.push(createBranch(ox, oy));
-        }
-      }
-
-      function resize() {
-        if (!canvas || !ctx) return;
-        var rect = canvas.parentElement.getBoundingClientRect();
-        width = canvas.parentElement.clientWidth || window.innerWidth || 1920;
-        height = 1080;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        initTimelines();
-      }
-
-      function spawnCollisionFlare(x, y, intensity) {
-        if (intensity === undefined) intensity = 1;
-        state.flares.push({
-          x: x,
-          y: y,
-          radius: 4,
-          maxRadius: (48 + Math.random() * 44) * intensity,
-          alpha: Math.min(1, 0.78 * intensity),
-          decay: 0.026 + Math.random() * 0.014
-        });
-      }
-
-      function triggerSparkBranches(x, y) {
-        var count = 6 + Math.floor(Math.random() * 5);
-        for (var i = 0; i < count; i++) {
-          var angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-          state.branches.push(createBranch(x, y, angle, 0.7 + Math.random() * 0.75));
-        }
-        spawnCollisionFlare(x, y, 1.25);
-      }
-
-      function colorForTone(tone) {
-        if (tone > 0.78) return PALETTE.core;
-        if (tone > 0.52) return PALETTE.gold;
-        if (tone > 0.25) return PALETTE.amber;
-        return tone > 0.1 ? PALETTE.violet : PALETTE.cyan;
-      }
-
-      function drawTimelines(px, py) {
-        ctx.globalCompositeOperation = "lighter";
-        ctx.lineCap = "round";
-
-        var step = 28;
-        var intersections = [];
-
-        for (var i = 0; i < state.timelines.length; i++) {
-          var tl = state.timelines[i];
-          var pts = [];
-
-          for (var x = -step; x <= width + step; x += step) {
-            var wave1 = Math.sin(x * tl.freq1 - state.time * tl.speed + tl.phase) * tl.amp1;
-            var wave2 = Math.cos(x * tl.freq2 + state.time * tl.speed * 0.7 + tl.phase) * tl.amp2;
-            var y = tl.baseY + wave1 + wave2 + py * tl.depth;
-            var ox = x + px * tl.depth;
-            pts.push({ x: ox, y: y });
-          }
-
-          var strokeCol = colorForTone(tl.tone);
-
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x, pts[0].y);
-          for (var k = 1; k < pts.length; k++) {
-            ctx.lineTo(pts[k].x, pts[k].y);
-          }
-          ctx.strokeStyle = strokeCol;
-          ctx.globalAlpha = 0.14 * tl.depth;
-          ctx.lineWidth = tl.width * 3.6;
-          ctx.stroke();
-
-          ctx.globalAlpha = 0.62 * tl.depth;
-          ctx.lineWidth = tl.width;
-          ctx.stroke();
-
-          if (i < state.timelines.length - 1 && Math.random() < 0.18) {
-            var next = state.timelines[i + 1];
-            var idx = 4 + Math.floor(Math.random() * Math.max(1, pts.length - 8));
-            var p = pts[idx];
-            var waveNext = Math.sin(p.x * next.freq1 - state.time * next.speed + next.phase) * next.amp1;
-            var nextY = next.baseY + waveNext + py * next.depth;
-            if (Math.abs(p.y - nextY) < 12) {
-              intersections.push({ x: p.x, y: (p.y + nextY) * 0.5 });
-            }
-          }
-        }
-
-        for (var j = 0; j < Math.min(2, intersections.length); j++) {
-          if (Math.random() < 0.22) {
-            spawnCollisionFlare(intersections[j].x, intersections[j].y, 0.55);
-          }
-        }
-      }
-
-      function drawBranches(px, py) {
-        ctx.globalCompositeOperation = "lighter";
-        ctx.lineCap = "round";
-
-        if (state.branches.length < 18 && Math.random() < 0.08) {
-          var tl = state.timelines[Math.floor(Math.random() * state.timelines.length)];
-          if (tl) {
-            var ox = width * (0.1 + Math.random() * 0.8);
-            state.branches.push(createBranch(ox, tl.baseY));
-          }
-        }
-
-        for (var i = state.branches.length - 1; i >= 0; i--) {
-          var b = state.branches[i];
-          b.life -= b.decay;
-          if (b.life <= 0) {
-            state.branches.splice(i, 1);
-            continue;
-          }
-
-          var curX = b.x + px * 0.7;
-          var curY = b.y + py * 0.7;
-          var curAngle = b.angle;
-          var segLen = b.length / b.segments;
-          var col = colorForTone(b.tone);
-
-          for (var s = 0; s < b.segments; s++) {
-            var t = s / b.segments;
-            var taper = Math.pow(Math.max(0, 1 - t), 1.65) * b.life;
-            curAngle += b.curve + Math.sin(state.time * b.speed + b.phase + s * 0.35) * 0.035;
-
-            var nextX = curX + Math.cos(curAngle) * segLen;
-            var nextY = curY + Math.sin(curAngle) * segLen;
-
-            ctx.beginPath();
-            ctx.moveTo(curX, curY);
-            ctx.lineTo(nextX, nextY);
-            ctx.strokeStyle = col;
-            ctx.globalAlpha = Math.min(1, taper * 0.85);
-            ctx.lineWidth = Math.max(0.08, b.width * taper * 1.4);
-            ctx.stroke();
-
-            curX = nextX;
-            curY = nextY;
-          }
-        }
-      }
-
-      function drawFlares() {
-        ctx.globalCompositeOperation = "lighter";
-
-        for (var i = state.flares.length - 1; i >= 0; i--) {
-          var f = state.flares[i];
-          f.radius += (f.maxRadius - f.radius) * 0.12;
-          f.alpha -= f.decay;
-
-          if (f.alpha <= 0) {
-            state.flares.splice(i, 1);
-            continue;
-          }
-
-          var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
-          grad.addColorStop(0, "rgba(255, 251, 235, " + f.alpha + ")");
-          grad.addColorStop(0.35, "rgba(251, 191, 36, " + (f.alpha * 0.45) + ")");
-          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function animate() {
-        if (!active) return;
-        rafId = requestAnimationFrame(animate);
-        state.time += 0.016;
-
-        state.mouse.x += (state.mouse.targetX - state.mouse.x) * 0.055;
-        state.mouse.y += (state.mouse.targetY - state.mouse.y) * 0.055;
-
-        var px = ((state.mouse.x / (width || 1)) - 0.5) * -36;
-        var py = ((state.mouse.y / (height || 1)) - 0.5) * -24;
-
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = PALETTE.bg;
-        ctx.fillRect(0, 0, width, height);
-
-        drawTimelines(px, py);
-        drawBranches(px, py);
-        drawFlares();
-      }
-
-      function toCanvasCoords(clientX, clientY) {
-        if (!canvas) return { x: 0, y: 0 };
-        var rect = canvas.getBoundingClientRect();
-        var scaleX = width / (rect.width || 1);
-        var scaleY = height / (rect.height || 1);
-        return {
-          x: (clientX - rect.left) * scaleX,
-          y: (clientY - rect.top) * scaleY
-        };
-      }
-
-      window.addEventListener("mousemove", function (e) {
-        if (!active) return;
-        var pos = toCanvasCoords(e.clientX, e.clientY);
-        state.mouse.targetX = pos.x;
-        state.mouse.targetY = pos.y;
-      });
-
-      window.addEventListener("touchmove", function (e) {
-        if (!active || e.touches.length === 0) return;
-        var pos = toCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
-        state.mouse.targetX = pos.x;
-        state.mouse.targetY = pos.y;
-      }, { passive: true });
-
-      if (canvas) {
-        canvas.addEventListener("click", function (e) {
-          if (!active) return;
-          var pos = toCanvasCoords(e.clientX, e.clientY);
-          triggerSparkBranches(pos.x, pos.y);
-        });
-      }
-
-      window.addEventListener("resize", function () {
-        if (active) resize();
-      });
-
-      return {
-        start: function () {
-          if (active || !canvas || !ctx) return;
-          active = true;
-          resize();
-          state.mouse.x = state.mouse.targetX = width * 0.5;
-          state.mouse.y = state.mouse.targetY = height * 0.5;
-          animate();
-        },
-        stop: function () {
-          active = false;
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-        }
-      };
-    })();
-
     var CONFIG_KEY = "alkaromah_videotron_config_v3";
     var CACHE_KEY = "alkaromah_jadwal_otomatis_v5";
 
@@ -1298,7 +970,7 @@
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         var parsed = JSON.parse(raw);
         return {
-          bgMode: parsed.bgMode === "multiverse" ? "multiverse" : "cyber",
+          bgMode: ["cyber", "multiverse", "solid"].indexOf(parsed.bgMode) !== -1 ? parsed.bgMode : "cyber",
           hijriOffset: Number(parsed.hijriOffset) || 0,
           azanMinutes: Math.max(1, Number(parsed.azanMinutes) || 3),
           sholatMinutes: Math.max(1, Number(parsed.sholatMinutes) || 10),
@@ -1320,19 +992,9 @@
     var selectedPrayer = null;
     var lastTriggeredAzanKey = null;
 
-    function applyBackgroundMode() {
-      var isMulti = config.bgMode === "multiverse";
-      document.body.classList.toggle("bg-multiverse", isMulti);
-      if (isMulti) {
-        MultiverseBG.start();
-      } else {
-        MultiverseBG.stop();
-      }
-    }
-
     var ritualState = {
       active: false,
-      phase: "idle", // "azan" | "iqamah" | "sholat"
+      phase: "idle",
       prayer: "Subuh",
       remainingSec: 0
     };
@@ -1639,6 +1301,12 @@
     var isPlaying = true;
     var slideTimer = null;
 
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
     function renderSlides() {
       var container = document.getElementById("slides-container");
       var dots = document.getElementById("slide-dots");
@@ -1662,12 +1330,6 @@
         dots.appendChild(dot);
       });
       scheduleSlide();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
     }
 
     function goToSlide(idx) {
@@ -1696,6 +1358,319 @@
       track.innerHTML =
         '<div class="marquee-item">' + phrases + '</div>' +
         '<div class="marquee-item" aria-hidden="true">' + phrases + '</div>';
+    }
+
+    /* =========================================
+       ENGINE BACKGROUND: MULTIVERSE TIMELINE
+       ========================================= */
+    var bgLabels = {
+      cyber: "BG: Cyber",
+      multiverse: "BG: Multiverse",
+      solid: "BG: Polos"
+    };
+
+    var tlCanvas = document.getElementById("timelineCanvas");
+    var tlCtx = tlCanvas ? tlCanvas.getContext("2d", { alpha: false }) : null;
+    var tlWidth = 0;
+    var tlHeight = 0;
+    var tlDpr = Math.min(window.devicePixelRatio || 1, 2);
+    var tlRafId = null;
+
+    var TL_PALETTE = {
+      bg: "#03050a",
+      core: "#fffdf5",
+      champagne: "#fde68a",
+      gold: "#fbbf24",
+      amber: "#f59e0b",
+      lavender: "#c4b5fd",
+      iceBlue: "#bae6fd"
+    };
+
+    var tlState = {
+      time: 0,
+      mouse: { x: 0, y: 0, targetX: 0, targetY: 0 },
+      timelines: [],
+      branches: [],
+      flares: []
+    };
+
+    function tlColorForTone(tone) {
+      if (tone > 0.76) return TL_PALETTE.core;
+      if (tone > 0.54) return TL_PALETTE.champagne;
+      if (tone > 0.34) return TL_PALETTE.gold;
+      if (tone > 0.18) return TL_PALETTE.amber;
+      return tone > 0.08 ? TL_PALETTE.lavender : TL_PALETTE.iceBlue;
+    }
+
+    function tlCreateTimeline(index, total) {
+      var norm = total > 1 ? (index / (total - 1)) - 0.5 : 0;
+      var spread = Math.sign(norm) * Math.pow(Math.abs(norm * 2), 1.35) * 0.23;
+      var layer = Math.random();
+      return {
+        baseY: tlHeight * (0.5 + spread),
+        amp1: 14 + Math.random() * 28,
+        amp2: 6 + Math.random() * 14,
+        freq1: 0.0024 + Math.random() * 0.0022,
+        freq2: 0.0052 + Math.random() * 0.0038,
+        speed: 0.42 + Math.random() * 0.58,
+        phase: Math.random() * Math.PI * 2,
+        width: layer > 0.8 ? (1.4 + Math.random() * 1.4) : (layer > 0.45 ? (0.85 + Math.random() * 0.9) : (0.45 + Math.random() * 0.5)),
+        depth: 0.35 + Math.random() * 0.65,
+        tone: Math.random(),
+        layer: layer
+      };
+    }
+
+    function tlCreateBranch(originX, originY, angleBias, lengthScale, parentTimeline) {
+      var goUp = originY < tlHeight * 0.5 ? true : (originY > tlHeight * 0.5 ? false : Math.random() > 0.5);
+      var dir;
+      if (angleBias !== null && angleBias !== undefined) {
+        dir = angleBias + (Math.random() - 0.5) * 0.35;
+      } else {
+        var goRight = Math.random() > 0.5;
+        dir = goRight ? (Math.random() - 0.5) * 0.28 : Math.PI + (Math.random() - 0.5) * 0.28;
+      }
+      return {
+        x: originX,
+        y: originY,
+        parentTimeline: parentTimeline || null,
+        angle: dir,
+        side: goUp ? -1 : 1,
+        curve: (goUp ? -1 : 1) * (0.002 + Math.random() * 0.006),
+        tipDrift: (goUp ? -1 : 1) * (0.028 + Math.random() * 0.042),
+        length: (420 + Math.random() * 560) * (lengthScale || 1),
+        segments: 46,
+        speed: 0.55 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        width: 0.65 + Math.random() * 1.15,
+        life: 1.0,
+        decay: 0.0026 + Math.random() * 0.003,
+        tone: Math.random()
+      };
+    }
+
+    function tlInit() {
+      if (!tlHeight) return;
+      tlState.timelines = [];
+      var count = Math.max(72, Math.min(132, Math.floor(tlHeight / 7)));
+      for (var i = 0; i < count; i++) {
+        tlState.timelines.push(tlCreateTimeline(i, count));
+      }
+      tlState.timelines.push({
+        baseY: tlHeight * 0.5,
+        amp1: 12,
+        amp2: 5,
+        freq1: 0.0022,
+        freq2: 0.0046,
+        speed: 0.48,
+        phase: 0,
+        width: 3.1,
+        depth: 0.85,
+        tone: 0.98,
+        layer: 1.0,
+        isMainCore: true
+      });
+      tlState.branches = [];
+      for (var j = 0; j < 34; j++) {
+        var tl = tlState.timelines[Math.floor(Math.random() * tlState.timelines.length)];
+        var ox = tlWidth * (0.12 + Math.random() * 0.76);
+        tlState.branches.push(tlCreateBranch(ox, tl ? tl.baseY : tlHeight * 0.5, null, 1, tl));
+      }
+    }
+
+    function tlResize() {
+      if (!tlCanvas || !tlCtx) return;
+      var stage = document.getElementById("videotron-stage");
+      tlDpr = Math.min(window.devicePixelRatio || 1, 2);
+      tlWidth = stage ? stage.clientWidth : window.innerWidth;
+      tlHeight = stage ? stage.clientHeight : 1080;
+      tlCanvas.width = Math.floor(tlWidth * tlDpr);
+      tlCanvas.height = Math.floor(tlHeight * tlDpr);
+      tlCtx.setTransform(tlDpr, 0, 0, tlDpr, 0, 0);
+      tlInit();
+    }
+
+    function tlSpawnFlare(x, y, intensity) {
+      tlState.flares.push({
+        x: x,
+        y: y,
+        radius: 8,
+        maxRadius: (68 + Math.random() * 54) * (intensity || 1),
+        alpha: Math.min(0.45, 0.28 * (intensity || 1)),
+        decay: 0.016 + Math.random() * 0.008
+      });
+    }
+
+    function tlTracePath(pts) {
+      if (pts.length < 2) return;
+      tlCtx.beginPath();
+      tlCtx.moveTo(pts[0].x, pts[0].y);
+      for (var k = 1; k < pts.length - 1; k++) {
+        var mx = (pts[k].x + pts[k + 1].x) * 0.5;
+        var my = (pts[k].y + pts[k + 1].y) * 0.5;
+        tlCtx.quadraticCurveTo(pts[k].x, pts[k].y, mx, my);
+      }
+      var last = pts[pts.length - 1];
+      tlCtx.lineTo(last.x, last.y);
+    }
+
+    function tlAnimate() {
+      if (config.bgMode !== "multiverse" || !tlCtx) {
+        tlRafId = null;
+        return;
+      }
+      tlRafId = requestAnimationFrame(tlAnimate);
+      tlState.time += 0.016;
+      tlState.mouse.x += (tlState.mouse.targetX - tlState.mouse.x) * 0.055;
+      tlState.mouse.y += (tlState.mouse.targetY - tlState.mouse.y) * 0.055;
+
+      var px = ((tlState.mouse.x / (tlWidth || 1)) - 0.5) * -36;
+      var py = ((tlState.mouse.y / (tlHeight || 1)) - 0.5) * -24;
+
+      tlCtx.globalCompositeOperation = "source-over";
+      tlCtx.globalAlpha = 1;
+      tlCtx.fillStyle = TL_PALETTE.bg;
+      tlCtx.fillRect(0, 0, tlWidth, tlHeight);
+
+      tlCtx.globalCompositeOperation = "lighter";
+      tlCtx.lineCap = "round";
+      tlCtx.lineJoin = "round";
+
+      var step = 36;
+      var intersections = [];
+
+      for (var i = 0; i < tlState.timelines.length; i++) {
+        var tl = tlState.timelines[i];
+        var pts = [];
+        for (var x = -step; x <= tlWidth + step; x += step) {
+          var w1 = Math.sin(x * tl.freq1 - tlState.time * tl.speed + tl.phase) * tl.amp1;
+          var w2 = Math.cos(x * tl.freq2 + tlState.time * tl.speed * 0.65 + tl.phase) * tl.amp2;
+          pts.push({ x: x + px * tl.depth, y: tl.baseY + w1 + w2 + py * tl.depth });
+        }
+
+        var strokeCol = tlColorForTone(tl.tone);
+        tlTracePath(pts);
+
+        tlCtx.strokeStyle = strokeCol;
+        tlCtx.globalAlpha = 0.024 * tl.depth;
+        tlCtx.lineWidth = tl.width * 7.2;
+        tlCtx.stroke();
+
+        tlCtx.globalAlpha = 0.055 * tl.depth;
+        tlCtx.lineWidth = tl.width * 3.1;
+        tlCtx.stroke();
+
+        tlCtx.strokeStyle = tl.layer > 0.6 ? TL_PALETTE.core : strokeCol;
+        tlCtx.globalAlpha = 0.16 * tl.depth;
+        tlCtx.lineWidth = tl.width * 0.95;
+        tlCtx.stroke();
+
+        if (tl.isMainCore) {
+          tlCtx.strokeStyle = TL_PALETTE.core;
+          tlCtx.globalAlpha = 0.34;
+          tlCtx.lineWidth = tl.width * 0.55;
+          tlCtx.stroke();
+        }
+
+        if (i < tlState.timelines.length - 1 && Math.random() < 0.05) {
+          var next = tlState.timelines[i + 1];
+          var idx = 4 + Math.floor(Math.random() * Math.max(1, pts.length - 8));
+          var p = pts[idx];
+          var wn = Math.sin(p.x * next.freq1 - tlState.time * next.speed + next.phase) * next.amp1;
+          var ny = next.baseY + wn + py * next.depth;
+          if (Math.abs(p.y - ny) < 10) intersections.push({ x: p.x, y: (p.y + ny) * 0.5 });
+        }
+      }
+
+      for (var m = 0; m < Math.min(2, intersections.length); m++) {
+        if (Math.random() < 0.16) tlSpawnFlare(intersections[m].x, intersections[m].y, 0.7);
+      }
+
+      if (tlState.branches.length < 38 && Math.random() < 0.18) {
+        var parent = tlState.timelines[Math.floor(Math.random() * tlState.timelines.length)];
+        if (parent) {
+          tlState.branches.push(tlCreateBranch(tlWidth * (0.08 + Math.random() * 0.84), parent.baseY, null, 1, parent));
+        }
+      }
+
+      for (var bi = tlState.branches.length - 1; bi >= 0; bi--) {
+        var b = tlState.branches[bi];
+        b.life -= b.decay;
+        if (b.life <= 0) { tlState.branches.splice(bi, 1); continue; }
+
+        var curX, curY;
+        if (b.parentTimeline) {
+          var pt = b.parentTimeline;
+          var pw1 = Math.sin(b.x * pt.freq1 - tlState.time * pt.speed + pt.phase) * pt.amp1;
+          var pw2 = Math.cos(b.x * pt.freq2 + tlState.time * pt.speed * 0.65 + pt.phase) * pt.amp2;
+          curX = b.x + px * pt.depth;
+          curY = pt.baseY + pw1 + pw2 + py * pt.depth;
+        } else {
+          curX = b.x + px * 0.65;
+          curY = b.y + py * 0.65;
+        }
+
+        var curAngle = b.angle;
+        var segLen = b.length / b.segments;
+        var col = tlColorForTone(b.tone);
+
+        for (var s = 0; s < b.segments; s++) {
+          var t = s / b.segments;
+          var taper = Math.pow(Math.max(0, 1 - t), 1.85) * b.life;
+          var drift = (b.tipDrift || 0) * Math.pow(t, 2.2);
+          curAngle += b.curve + drift + Math.sin(tlState.time * b.speed + b.phase + s * 0.28) * 0.025;
+          var nextX = curX + Math.cos(curAngle) * segLen;
+          var nextY = curY + Math.sin(curAngle) * segLen;
+
+          tlCtx.beginPath();
+          tlCtx.moveTo(curX, curY);
+          tlCtx.lineTo(nextX, nextY);
+          tlCtx.strokeStyle = col;
+          tlCtx.globalAlpha = taper * 0.09;
+          tlCtx.lineWidth = Math.max(0.2, b.width * taper * 3.8);
+          tlCtx.stroke();
+
+          tlCtx.globalAlpha = taper * 0.26;
+          tlCtx.lineWidth = Math.max(0.06, b.width * taper * 1.05);
+          tlCtx.stroke();
+
+          curX = nextX;
+          curY = nextY;
+        }
+      }
+
+      for (var fi = tlState.flares.length - 1; fi >= 0; fi--) {
+        var f = tlState.flares[fi];
+        f.radius += (f.maxRadius - f.radius) * 0.09;
+        f.alpha -= f.decay;
+        if (f.alpha <= 0) { tlState.flares.splice(fi, 1); continue; }
+        var grad = tlCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
+        grad.addColorStop(0, "rgba(255, 253, 245, " + f.alpha + ")");
+        grad.addColorStop(0.4, "rgba(253, 230, 138, " + (f.alpha * 0.35) + ")");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        tlCtx.fillStyle = grad;
+        tlCtx.beginPath();
+        tlCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        tlCtx.fill();
+      }
+    }
+
+    function applyBgMode(mode) {
+      var valid = ["cyber", "multiverse", "solid"].indexOf(mode) !== -1 ? mode : "cyber";
+      config.bgMode = valid;
+      document.body.classList.remove("bg-cyber", "bg-multiverse", "bg-solid");
+      document.body.classList.add("bg-" + valid);
+
+      var btn = document.getElementById("btn-bg-mode");
+      if (btn) btn.textContent = bgLabels[valid];
+
+      if (valid === "multiverse") {
+        tlResize();
+        if (!tlRafId) tlAnimate();
+      } else if (tlRafId) {
+        cancelAnimationFrame(tlRafId);
+        tlRafId = null;
+      }
     }
 
     /* =========================================
@@ -1772,7 +1747,7 @@
     });
 
     document.getElementById("btn-save-config").addEventListener("click", function () {
-      config.bgMode = document.getElementById("cfg-bg-mode").value === "multiverse" ? "multiverse" : "cyber";
+      config.bgMode = document.getElementById("cfg-bg-mode").value || "cyber";
       config.hijriOffset = Math.max(-2, Math.min(2, parseInt(document.getElementById("cfg-hijri-offset").value, 10) || 0));
       config.azanMinutes = Math.max(1, parseInt(document.getElementById("cfg-azan-min").value, 10) || 3);
       config.sholatMinutes = Math.max(1, parseInt(document.getElementById("cfg-sholat-min").value, 10) || 10);
@@ -1797,7 +1772,7 @@
       config.marquee = lines.length ? lines : DEFAULT_CONFIG.marquee.slice();
 
       localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-      applyBackgroundMode();
+      applyBgMode(config.bgMode);
       syncMuteButton();
       hijriApiCacheText = null;
       renderSlides();
@@ -1814,7 +1789,7 @@
       localStorage.removeItem(CONFIG_KEY);
       localStorage.removeItem(CACHE_KEY);
       config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      applyBackgroundMode();
+      applyBgMode(config.bgMode);
       syncMuteButton();
       hijriApiCacheText = null;
       renderSlides();
@@ -1823,6 +1798,13 @@
       muatJadwalOtomatis(true);
       drawer.classList.remove("open");
       bumpControls();
+    });
+
+    document.getElementById("btn-bg-mode").addEventListener("click", function () {
+      var order = ["cyber", "multiverse", "solid"];
+      var next = order[(order.indexOf(config.bgMode) + 1) % order.length];
+      applyBgMode(next);
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     });
 
     document.getElementById("btn-mute").addEventListener("click", function () {
@@ -1862,7 +1844,15 @@
       e.currentTarget.classList.toggle("active");
       bumpControls();
     });
-    document.addEventListener("mousemove", bumpControls);
+    document.addEventListener("mousemove", function (e) {
+      bumpControls();
+      tlState.mouse.targetX = e.clientX;
+      tlState.mouse.targetY = e.clientY;
+    });
+
+    window.addEventListener("resize", function () {
+      if (config.bgMode === "multiverse") tlResize();
+    });
 
     document.querySelectorAll(".dock-item").forEach(function (item) {
       item.addEventListener("click", function () {
@@ -1880,10 +1870,11 @@
       else if (e.key === "s" || e.key === "S") openDrawer();
       else if (e.key === "h" || e.key === "H") document.getElementById("btn-hide-ui").click();
       else if (e.key === "m" || e.key === "M") document.getElementById("btn-mute").click();
+      else if (e.key === "b" || e.key === "B") document.getElementById("btn-bg-mode").click();
       else if (e.key === "f" || e.key === "F") { e.preventDefault(); document.getElementById("fs-toggle").click(); }
     });
 
-    applyBackgroundMode();
+    applyBgMode(config.bgMode);
     syncMuteButton();
     renderSlides();
     renderMarquee();
